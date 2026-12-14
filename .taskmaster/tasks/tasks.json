@@ -127,7 +127,7 @@
         "id": "2",
         "title": "Phase 1 — World",
         "description": "Build the Azura Valley from code: terrain, water, blue-leaved trees, mushrooms, village, castle, dungeon door, third-person hero, camera and golden-hour lighting.",
-        "status": "pending",
+        "status": "done",
         "priority": "high",
         "dependencies": [
           "1"
@@ -139,127 +139,138 @@
             "id": 1,
             "title": "Terrain and getHeight",
             "description": "terrain.js: hills from simplex-noise and the getHeight(x, z) function.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Highest hill at the castle location, flattened village area, basins for the lake and the river bed. getHeight is used by every entity and must be fast (no raycasting). Varied green vertex colors.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.027Z"
           },
           {
             "id": 2,
             "title": "Lake and river water",
             "description": "water.js: water surface with a custom shader.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.1"
             ],
             "details": "Waves and normals from noise in the shader, sun reflection (specular/fresnel). No texture files. The river runs east from the lake as defined in config.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.066Z"
           },
           {
             "id": 3,
             "title": "Trees, rocks and bridge",
             "description": "props.js: blue-leaved trees (InstancedMesh), rocks and a stone bridge.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.1",
               "2.2"
             ],
             "details": "No trees in water, on village paths, or in the castle arena. The bridge sits at LOCATIONS.bridge and can be walked on (its height is taken into account for the hero's footing).",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.099Z"
           },
           {
             "id": 4,
             "title": "Collectible mushrooms",
             "description": "Mushrooms in the mushroom forest that are picked up with E.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.1"
             ],
             "details": "At least 7 mushrooms (the quest needs 5). On pickup: hide it and emit itemCollected { item: 'mushroom' }. Show a 'Press E' hint when near.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.134Z"
           },
           {
             "id": 5,
             "title": "Village",
             "description": "village.js: 6–8 houses with colliders and a well in the center.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.1"
             ],
             "details": "Houses from primitives (walls, roof). Simple box colliders. The well at LOCATIONS.spawn is the respawn point.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.182Z"
           },
           {
             "id": 6,
             "title": "Castle",
             "description": "castle.js: castle exterior on the hill with a south gate and colliders.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.1"
             ],
             "details": "Walls, towers, and a gate that can later be closed (Phase 3). The inner courtyard is prepared as the boss arena.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.234Z"
           },
           {
             "id": 7,
             "title": "Dungeon entrance",
             "description": "dungeon.js: a door in the cliff side (exterior only).",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.1"
             ],
             "details": "When the hero enters the door radius, emit areaEntered { area: 'dungeonDoor' } once per visit. The interior comes in Phase 5b.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.263Z"
           },
           {
             "id": 8,
             "title": "Third-person hero",
             "description": "hero.js: primitive model, WASD, mouse look, jump, gravity, collision.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.1",
               "2.5",
               "2.6"
             ],
             "details": "Walk 5, run 9 (stamina from config). Follows getHeight, capsule collision against house/castle colliders, world bounds. Simple procedural walk animation (arm/leg swing).",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.292Z"
           },
           {
             "id": 9,
             "title": "Third-person camera",
             "description": "camera.js: camera follows the hero and does not clip through terrain or walls.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.8"
             ],
             "details": "Mouse orbit with clamped distance. When blocked by terrain (getHeight) or a collider, the camera moves closer to the player. Smoothing with MathUtils.damp.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.323Z"
           },
           {
             "id": 10,
             "title": "Golden-hour lighting",
             "description": "Warm directional light, hemisphere light, and shadows that follow the player.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.8"
             ],
             "details": "The directional shadow camera follows the hero (instead of covering the whole map), mapSize 2048 on high quality, normalBias to prevent shadow acne.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.355Z"
           },
           {
             "id": 11,
             "title": "PBR materials, sky environment light and tone mapping",
             "description": "Give the world the stylized 3D look from PRD section 1.1.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "2.1",
               "2.10"
             ],
             "details": "MeshStandardMaterial with per-object roughness/metalness and vertex colors (no textures). Environment light generated from a procedural sky scene with PMREMGenerator (no HDR file). ACES Filmic tone mapping, distance fog. Sunset palette from section 1.1.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:29:46.378Z"
           }
         ],
-        "updatedAt": "2026-12-14T08:00:00.000Z"
+        "updatedAt": "2026-12-14T08:29:46.378Z"
       },
       {
         "id": "3",
@@ -833,9 +844,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-14T08:09:54.639Z",
+      "lastModified": "2026-12-14T08:29:46.378Z",
       "taskCount": 9,
-      "completedCount": 1,
+      "completedCount": 2,
       "tags": [
         "master"
       ]

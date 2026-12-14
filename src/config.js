@@ -102,14 +102,35 @@ export const TIME = {
 
 /** Visual style (PRD 1.1): sunset palette */
 export const PALETTE = {
-  skyTop: 0x6b5a9e,
-  skyHorizon: 0xf6a96b,
-  fog: 0xe8a17a,
+  skyTop: 0x5a5596,
+  skyHorizon: 0xf4a46e,
+  skyBottom: 0xc98a6a,
+  fog: 0xe9a985,
   sun: 0xffd2a1,
+  hemisphereSky: 0xffc9a0,
+  hemisphereGround: 0x4d6b3c,
   grass: 0x6f9e4c,
+  grassDark: 0x4f7d3a,
+  grassLight: 0x8db45a,
+  sand: 0xd8c08f,
+  dirt: 0xa17c56,
+  rock: 0x8a8079,
   leavesBlue: 0x3d7fd1,
+  trunk: 0x6b4a32,
   stone: 0x9c938a,
+  roofRed: 0x9b3f33,
   dragonRed: 0xc8362f,
+  waterDeep: 0x1f6286,
+  waterSky: 0x8a90c0,
+};
+
+/** Low sunset sun, coming from the north-east (sun is visible behind the castle from the village). */
+export const SUN = {
+  direction: { x: 0.45, y: 0.32, z: -0.83 }, // normalized in sky.js
+  intensity: 2.6,
+  hemisphereIntensity: 0.9,
+  environmentIntensity: 0.85,
+  shadowRadius: 35, // shadows are drawn this far around the player
 };
 
 /** Graphics quality presets (Phase 5b toggle) */

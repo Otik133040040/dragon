@@ -1,15 +1,15 @@
 // Bootstrap and game loop.
-// main.js only wires modules together and calls update(dt) per state;
-// game logic lives in the modules themselves.
+// main.js owns the renderer and the loop; game.js decides what updates.
 
 import * as THREE from 'three';
-import { LOOP, LOCATIONS, PALETTE, currentQuality } from './config.js';
-import { getState, isWorldActive } from './core/state.js';
+import { LOOP, currentQuality } from './config.js';
+import * as state from './core/state.js';
 import * as input from './core/input.js';
 import * as cameraRig from './core/camera.js';
 import * as debug from './core/debug.js';
 import * as screens from './ui/screens.js';
-import { getHeight } from './world/terrain.js';
+import { buildWorld, updateView as updateWorldView } from './world/world.js';
+import * as game from './game.js';
 
 // ---------- Renderer ----------
 
@@ -20,52 +20,14 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = quality.shadows;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 document.getElementById('game').appendChild(renderer.domElement);
 
-// ---------- Scene (Phase 0 placeholder: replaced by the world in Phase 1) ----------
+// ---------- World and game ----------
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(PALETTE.skyHorizon);
-scene.fog = new THREE.Fog(PALETTE.fog, 150, quality.viewDistance);
-
-const hemisphere = new THREE.HemisphereLight(PALETTE.skyTop, PALETTE.grass, 1.2);
-scene.add(hemisphere);
-
-const sun = new THREE.DirectionalLight(PALETTE.sun, 2.5);
-sun.position.set(LOCATIONS.spawn.x + 40, 60, LOCATIONS.spawn.z + 30);
-sun.target.position.set(LOCATIONS.spawn.x, 0, LOCATIONS.spawn.z);
-sun.castShadow = quality.shadows;
-sun.shadow.mapSize.set(quality.shadowMapSize, quality.shadowMapSize);
-const shadowCam = sun.shadow.camera;
-shadowCam.left = -30;
-shadowCam.right = 30;
-shadowCam.top = 30;
-shadowCam.bottom = -30;
-shadowCam.near = 1;
-shadowCam.far = 200;
-sun.shadow.normalBias = 0.02;
-scene.add(sun, sun.target);
-
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(800, 800),
-  new THREE.MeshStandardMaterial({ color: PALETTE.grass, roughness: 0.95 }),
-);
-ground.rotation.x = -Math.PI / 2;
-ground.receiveShadow = true;
-scene.add(ground);
-
-// A marker at the spawn point so movement and shadows are visible.
-const marker = new THREE.Mesh(
-  new THREE.BoxGeometry(1, 2, 1),
-  new THREE.MeshStandardMaterial({ color: PALETTE.dragonRed, roughness: 0.6 }),
-);
-marker.position.set(LOCATIONS.spawn.x, getHeight(LOCATIONS.spawn.x, LOCATIONS.spawn.z) + 1, LOCATIONS.spawn.z);
-marker.castShadow = true;
-scene.add(marker);
-
-cameraRig.setTarget(marker.position.x, marker.position.y, marker.position.z);
-
-// ---------- Modules ----------
+buildWorld(scene, renderer);
+game.init(scene);
 
 input.init(renderer.domElement);
 screens.init();
@@ -75,6 +37,34 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   cameraRig.resize(window.innerWidth, window.innerHeight);
 });
+
+// Dev-only handle for poking at the game from the browser console.
+if (import.meta.env.DEV) {
+  Promise.all([import('./core/events.js'), import('./world/colliders.js')]).then(([events, colliders]) => {
+    window.__dr = {
+      THREE,
+      scene,
+      renderer,
+      state,
+      game,
+      input,
+      events,
+      /** Advances the game by `seconds` in fixed 1/60 s steps without rendering (for tests). */
+      simulate(seconds) {
+        const steps = Math.round(seconds * 60);
+        for (let i = 0; i < steps; i++) {
+          if (state.isWorldActive()) game.update(1 / 60);
+          game.updateView(1 / 60);
+          input.endFrame();
+        }
+      },
+      cameraRig,
+      camera: cameraRig.camera,
+      groundHeight: colliders.groundHeight,
+      blocksPoint: colliders.blocksPoint,
+    };
+  });
+}
 
 // ---------- Game loop ----------
 
@@ -86,19 +76,13 @@ function frame(timestamp) {
   const rawDt = timer.getDelta();
   const dt = Math.min(rawDt, LOOP.maxDt);
 
-  if (isWorldActive()) {
-    updateWorld(dt);
-  }
-  cameraRig.update(dt);
+  if (state.isWorldActive()) game.update(dt);
+  game.updateView(dt);
+  updateWorldView(cameraRig.camera);
 
   renderer.render(scene, cameraRig.camera);
-  debug.update(rawDt, { state: getState(), position: marker.position, renderer });
+  debug.update(rawDt, { state: state.getState(), position: game.getHero().position, renderer });
   input.endFrame();
-}
-
-function updateWorld(dt) {
-  // Phase 0: a slow spin so it is obvious the world only updates while playing.
-  marker.rotation.y += dt;
 }
 
 renderer.setAnimationLoop(frame);
