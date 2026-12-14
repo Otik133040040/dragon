@@ -21,6 +21,8 @@ import * as hud from './ui/hud.js';
 import * as progress from './progress.js';
 import * as dungeonGame from './dungeonGame.js';
 import * as fade from './ui/fade.js';
+import * as soundscape from './soundscape.js';
+import * as tutorial from './ui/tutorial.js';
 import { updateWorld } from './world/world.js';
 import { isInsideCastle } from './world/castle.js';
 import * as prompt from './ui/prompt.js';
@@ -45,12 +47,14 @@ export function init(scene) {
   bossModule.init(scene);
   particles.init(scene);
   dungeonGame.init({ hero, placeHero: heroModule.placeAt });
+  tutorial.init();
   progress.init(scene, {
     hero,
     boss: bossModule.boss,
     placeHero: (x, z) => heroModule.placeAt(x, z, 0),
     setBossDefeated: bossModule.setDefeated,
   });
+  soundscape.init({ hero, dragon, boss: bossModule.boss });
 
   events.on(events.EVENTS.PLAYER_DIED, () => {
     gameOverTimer = HERO.deathDelay;
@@ -106,6 +110,8 @@ export function update(dt) {
   particles.update(dt);
   progress.update(dt);
   dungeonGame.update(dt);
+  tutorial.update(dt, hero);
+  soundscape.update(dt);
   updateTimers(dt);
   updateWorld(dt, elapsed, {
     heroPosition: hero.position,
@@ -143,7 +149,10 @@ function handleDragonInteraction() {
       return;
     }
     const result = dragonModule.summon(hero.position.x, hero.position.z, hero.facing);
-    if (result === 'ok') notify('Kamu bersiul memanggil naga...');
+    if (result === 'ok') {
+      notify('Kamu bersiul memanggil naga...');
+      events.emit(events.EVENTS.SOUND, { name: 'whistle' });
+    }
     else if (result === 'cooldown') notify(`Naga masih beristirahat (${Math.ceil(dragon.summonCooldown)} detik)`, { type: 'warning' });
     else if (result === 'blocked') notify('Tidak ada tempat untuk naga mendarat di sini', { type: 'warning' });
   }
@@ -178,9 +187,11 @@ export function updateView(dt) {
   const state = getState();
   progress.updateView(dt, { cameraYaw: cameraRig.getYaw(), dragon, enemies: enemyModule.getEnemies() });
   prompt.flush();
+  tutorial.updateView();
+  soundscape.updateView();
   hud.update({
     hero,
     boss: bossModule.boss,
-    visible: state !== STATES.CLICK_TO_PLAY && state !== STATES.GAME_OVER && state !== STATES.VICTORY,
+    visible: state !== STATES.MENU && state !== STATES.CLICK_TO_PLAY && state !== STATES.GAME_OVER && state !== STATES.VICTORY,
   });
 }

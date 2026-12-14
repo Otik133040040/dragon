@@ -18,6 +18,7 @@ import * as tracker from './ui/tracker.js';
 import * as questlog from './ui/questlog.js';
 import * as compass from './ui/compass.js';
 import * as minimap from './ui/minimap.js';
+import * as tutorial from './ui/tutorial.js';
 import * as prompt from './ui/prompt.js';
 import { notify } from './ui/notify.js';
 
@@ -44,6 +45,7 @@ export function init(scene, game) {
   onEnter(STATES.PAUSED, () => save.save());
   window.addEventListener('pagehide', () => save.save());
   if (save.load()) notify('Progres tersimpan dimuat', { duration: 3 });
+  else applySettings(save.takeCarriedSettings());
 }
 
 function collect() {
@@ -62,6 +64,7 @@ function collect() {
     quests: quests.serialize(),
     bossDefeated: boss.defeated,
     dungeonChestOpened: dungeonInterior.isChestOpen(),
+    tutorialStep: tutorial.getStep(),
     settings: { quality: QUALITY.current, mouseSensitivity: SETTINGS.mouseSensitivity, volume: SETTINGS.volume },
   };
 }
@@ -76,11 +79,17 @@ function apply(data) {
   quests.restore(data.quests);
   if (data.bossDefeated) setBossDefeated();
   if (data.dungeonChestOpened === true) dungeonInterior.openChest(true);
-  if (settings) {
-    if (settings.quality === 'low' || settings.quality === 'high') QUALITY.current = settings.quality;
-    if (Number.isFinite(settings.mouseSensitivity)) SETTINGS.mouseSensitivity = settings.mouseSensitivity;
-    if (Number.isFinite(settings.volume)) SETTINGS.volume = settings.volume;
-  }
+  applySettings(settings);
+  // Saves from before the tutorial existed belong to players who know the game.
+  tutorial.setStep(Number.isFinite(data.tutorialStep) ? data.tutorialStep : tutorial.DONE);
+}
+
+function applySettings(settings) {
+  if (!settings) return;
+  const { min, max } = SETTINGS.sensitivityRange;
+  if (settings.quality === 'low' || settings.quality === 'high') QUALITY.current = settings.quality;
+  if (Number.isFinite(settings.mouseSensitivity)) SETTINGS.mouseSensitivity = Math.min(max, Math.max(min, settings.mouseSensitivity));
+  if (Number.isFinite(settings.volume)) SETTINGS.volume = Math.min(1, Math.max(0, settings.volume));
 }
 
 /** World update (PLAYING, RIDING, DIALOG). */

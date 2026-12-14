@@ -6,6 +6,7 @@ import { STATES, getState } from './core/state.js';
 import * as input from './core/input.js';
 import * as cameraRig from './core/camera.js';
 import * as save from './core/save.js';
+import * as events from './core/events.js';
 import * as colliders from './world/colliders.js';
 import * as interior from './world/dungeonInterior.js';
 import * as enemyModule from './entities/enemy.js';
@@ -35,6 +36,7 @@ export function outsidePosition() {
 }
 
 export function enter() {
+  events.emit(events.EVENTS.SOUND, { name: 'door' });
   fade.run(() => {
     const { entrance } = interior.getLayout();
     placeHero(entrance.x, entrance.z - 1, 0);
@@ -44,6 +46,7 @@ export function enter() {
 }
 
 export function leave() {
+  events.emit(events.EVENTS.SOUND, { name: 'door' });
   fade.run(() => {
     const out = outsidePosition();
     placeHero(out.x, out.z, Math.PI);
@@ -53,6 +56,7 @@ export function leave() {
 
 function openChest() {
   interior.openChest();
+  events.emit(events.EVENTS.SOUND, { name: 'chest' });
   const { chest } = interior.getLayout();
   const coins = DUNGEON.chestCoins;
   for (let i = 0; i < coins; i++) {

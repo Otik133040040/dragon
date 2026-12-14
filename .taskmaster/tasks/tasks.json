@@ -733,7 +733,7 @@
         "id": "8",
         "title": "Phase 6 — Polish",
         "description": "Main menu, settings, sound and music synthesized with the Web Audio API, and a short tutorial.",
-        "status": "pending",
+        "status": "done",
         "priority": "medium",
         "dependencies": [
           "7"
@@ -745,57 +745,62 @@
             "id": 1,
             "title": "Audio foundation",
             "description": "audio.js: AudioContext, master gain, and unlock on click.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Separate SFX and music buses with their own volume. A play(name) function for effects.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T14:39:54.423Z"
           },
           {
             "id": 2,
             "title": "Sound effects",
             "description": "Footsteps, sword, hit, block, dragon fire, wing flaps.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "8.1"
             ],
             "details": "Synthesized from noise + filters + envelopes. Small random pitch variation to avoid monotony. Triggered through the event bus.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T14:40:00.327Z"
           },
           {
             "id": 3,
             "title": "Background music",
             "description": "Simple procedural music.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "8.1"
             ],
             "details": "Melodic/ambient patterns with oscillators, switching mood during the boss fight.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T14:40:05.448Z"
           },
           {
             "id": 4,
             "title": "Menus and settings",
             "description": "Main menu, pause menu, mouse sensitivity and volume.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "8.1"
             ],
             "details": "Continue / new game in the main menu. Settings are stored in save.settings.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T14:40:10.343Z"
           },
           {
             "id": 5,
             "title": "Tutorial",
             "description": "Short guidance at the start of the game.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "8.4"
             ],
             "details": "Step by step: move, jump, talk to an NPC, summon and ride the dragon, attack. Skippable; its state is saved.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T14:40:15.555Z"
           }
         ],
-        "updatedAt": "2026-12-14T07:30:00.000Z"
+        "updatedAt": "2026-12-14T14:40:15.555Z"
       },
       {
         "id": "9",
@@ -877,9 +882,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-14T10:44:00.575Z",
+      "lastModified": "2026-12-14T14:40:15.555Z",
       "taskCount": 9,
-      "completedCount": 7,
+      "completedCount": 8,
       "tags": [
         "master"
       ]

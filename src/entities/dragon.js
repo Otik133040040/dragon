@@ -3,7 +3,7 @@
 // Modes: 'ground' | 'flying' (ridden) | 'landing' (ridden) | 'summon'.
 
 import * as THREE from 'three';
-import { DRAGON, WORLD, LOCATIONS } from '../config.js';
+import { DRAGON, WORLD, LOCATIONS, SETTINGS } from '../config.js';
 import * as input from '../core/input.js';
 import * as colliders from '../world/colliders.js';
 import { WATER_LEVEL } from '../world/terrain.js';
@@ -147,9 +147,10 @@ function updateFlight(dt, controls) {
   let yawRate = 0;
   if (controls) {
     const delta = input.getMouseDelta();
-    yawRate = -delta.x * SENSITIVITY / Math.max(dt, 1e-3);
-    dragon.yaw -= delta.x * SENSITIVITY;
-    dragon.pitch = clamp(dragon.pitch - delta.y * SENSITIVITY, -0.6, 0.6);
+    const sensitivity = SENSITIVITY * SETTINGS.mouseSensitivity;
+    yawRate = -delta.x * sensitivity / Math.max(dt, 1e-3);
+    dragon.yaw -= delta.x * sensitivity;
+    dragon.pitch = clamp(dragon.pitch - delta.y * sensitivity, -0.6, 0.6);
     if (input.isDown('KeyW')) dragon.speed += 18 * dt;
     if (input.isDown('KeyS')) dragon.speed -= 18 * dt;
   }

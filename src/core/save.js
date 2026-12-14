@@ -6,6 +6,7 @@ import { SAVE } from '../config.js';
 
 let collect = () => null;
 let apply = () => {};
+let enabled = true;
 
 /** @param {{ collect: () => object, apply: (data: object) => void }} providers */
 export function init(providers) {
@@ -28,6 +29,7 @@ export function isValid(data) {
   if (typeof bossDefeated !== 'boolean') return false;
   if (settings !== undefined && !isObject(settings)) return false;
   if (data.dungeonChestOpened !== undefined && typeof data.dungeonChestOpened !== 'boolean') return false;
+  if (data.tutorialStep !== undefined && !isNumber(data.tutorialStep)) return false;
   return true;
 }
 
@@ -51,7 +53,42 @@ export function load() {
   return true;
 }
 
+/** True if a valid save exists (for the main menu's Continue button). */
+export function exists() {
+  return read() !== null;
+}
+
+const CARRY_KEY = 'dragonRealm.carrySettings';
+
+/**
+ * New game: deletes the save and stops saving until the page reloads (so the
+ * pagehide autosave cannot bring it back). The settings are carried over the
+ * reload in sessionStorage.
+ */
+export function startNewGame(settings) {
+  clear();
+  enabled = false;
+  try {
+    sessionStorage.setItem(CARRY_KEY, JSON.stringify(settings));
+  } catch {
+    // ignore: the new game just starts with default settings
+  }
+}
+
+/** Settings carried over a new-game reload, or null. Reads them only once. */
+export function takeCarriedSettings() {
+  try {
+    const raw = sessionStorage.getItem(CARRY_KEY);
+    sessionStorage.removeItem(CARRY_KEY);
+    const settings = raw ? JSON.parse(raw) : null;
+    return isObject(settings) ? settings : null;
+  } catch {
+    return null;
+  }
+}
+
 export function save() {
+  if (!enabled) return false;
   const data = collect();
   if (!data) return false;
   try {

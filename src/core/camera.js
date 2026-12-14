@@ -3,7 +3,7 @@
 // rig changes.
 
 import * as THREE from 'three';
-import { CAMERA, DRAGON } from '../config.js';
+import { CAMERA, DRAGON, SETTINGS } from '../config.js';
 import * as input from './input.js';
 import * as colliders from '../world/colliders.js';
 import { damp } from './math.js';
@@ -53,8 +53,9 @@ export function beginTransition() {
 export function update(dt, rig) {
   if (rig.useMouse && input.isPointerLocked()) {
     const delta = input.getMouseDelta();
-    yaw -= delta.x * CAMERA.mouseSensitivity;
-    pitch += delta.y * CAMERA.mouseSensitivity;
+    const sensitivity = CAMERA.mouseSensitivity * SETTINGS.mouseSensitivity;
+    yaw -= delta.x * sensitivity;
+    pitch += delta.y * sensitivity;
     pitch = THREE.MathUtils.clamp(pitch, CAMERA.minPitch, CAMERA.maxPitch);
   }
   const useYaw = rig.yaw ?? yaw;

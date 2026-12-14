@@ -1,40 +1,29 @@
-// Full-screen overlays: click to play, pause, game over and victory.
-// The main menu is added in Phase 6.
+// Full-screen overlays: main menu, pause, game over and victory.
+// The game starts in the main menu (state MENU) with the world behind it.
 
 import { STATES, getState, setState, onStateChange, onEnter, hasPlayerControl } from '../core/state.js';
 import * as input from '../core/input.js';
 import * as events from '../core/events.js';
-import * as quality from '../core/quality.js';
-import * as save from '../core/save.js';
+import * as audio from '../systems/audio.js';
+import * as menu from './menu.js';
+import { createSettingsPanel, renderAll } from './settings.js';
 
-// The state to return to after a pause (on foot or riding the dragon).
+// The state to return to after a pause or the main menu (on foot or riding the dragon).
 let resumeState = STATES.PLAYING;
 
 const root = document.getElementById('screens');
 
-const clickToPlay = createScreen(`
-  <h1>Dragon Realm</h1>
-  <p class="subtitle">Lembah Azura menanti</p>
-  <p class="prompt">Klik untuk main</p>
-  <p class="hint">WASD bergerak · Klik kiri pedang · Klik kanan block · Q roll · E bicara · F naga · R panggil naga<br>J catatan quest · M peta · Esc pause</p>
-  <p class="error"></p>
-`);
-
 const paused = createScreen(`
   <h1>Jeda</h1>
-  <p class="prompt">Klik untuk lanjut</p>
-  <div class="quality-toggle">
-    <span>Kualitas grafis</span>
-    <button type="button" data-quality="high">Tinggi</button>
-    <button type="button" data-quality="low">Rendah</button>
+  <div class="pause-buttons">
+    <button type="button" class="menu-button primary" data-action="resume">Lanjutkan</button>
+    <button type="button" class="menu-button" data-action="menu">Menu utama</button>
   </div>
+  <div class="settings-slot"></div>
+  <p class="hint">Klik di mana saja untuk lanjut</p>
   <p class="error"></p>
-`);
-const qualityButtons = paused.querySelectorAll('[data-quality]');
-
-function renderQuality() {
-  for (const button of qualityButtons) button.classList.toggle('active', button.dataset.quality === quality.get());
-}
+`, 'pause-screen');
+paused.querySelector('.settings-slot').appendChild(createSettingsPanel());
 
 const gameOver = createScreen(`
   <h1>Kamu gugur</h1>
@@ -54,18 +43,18 @@ const victory = createScreen(`
 let respawnSent = false;
 
 export function init() {
-  clickToPlay.addEventListener('click', () => startPlaying(clickToPlay));
-  paused.addEventListener('click', () => startPlaying(paused));
-  // Quality buttons apply at once and do not resume the game.
-  for (const button of qualityButtons) {
-    button.addEventListener('click', (event) => {
-      event.stopPropagation();
-      quality.set(button.dataset.quality);
-      save.save();
-      renderQuality();
-    });
-  }
-  onEnter(STATES.PAUSED, renderQuality);
+  menu.init(root, startPlaying);
+  renderAll(); // the pause panel was built before the save (and its settings) loaded
+
+  // Pause: "Main menu" goes back to the menu; anything else outside the settings resumes.
+  paused.addEventListener('click', (event) => {
+    const action = event.target.closest('[data-action]')?.dataset.action;
+    if (action) audio.play('click');
+    if (action === 'menu') setState(STATES.MENU);
+    else startPlaying(paused);
+  });
+  onEnter(STATES.PAUSED, renderAll);
+
   gameOver.addEventListener('click', () => {
     respawn();
     startPlaying(gameOver);
@@ -78,6 +67,7 @@ export function init() {
     input.exitPointerLock();
   });
   onEnter(STATES.VICTORY, () => input.exitPointerLock());
+  onEnter(STATES.MENU, () => input.exitPointerLock());
 
   // Losing pointer lock (Esc) while playing pauses the game.
   // DIALOG frees the cursor on purpose, so it is not paused.
@@ -90,7 +80,7 @@ export function init() {
       const state = getState();
       if (state === STATES.CLICK_TO_PLAY || state === STATES.VICTORY) setState(STATES.PLAYING);
       else if (state === STATES.GAME_OVER && respawnSent) setState(STATES.PLAYING);
-      else if (state === STATES.PAUSED) setState(resumeState);
+      else if (state === STATES.PAUSED || state === STATES.MENU) setState(resumeState);
     } else if (hasPlayerControl()) {
       setState(STATES.PAUSED);
     }
@@ -123,7 +113,7 @@ async function startPlaying(screen) {
 }
 
 function render(state) {
-  clickToPlay.hidden = state !== STATES.CLICK_TO_PLAY;
+  menu.setVisible(state === STATES.MENU || state === STATES.CLICK_TO_PLAY);
   paused.hidden = state !== STATES.PAUSED;
   gameOver.hidden = state !== STATES.GAME_OVER;
   victory.hidden = state !== STATES.VICTORY;

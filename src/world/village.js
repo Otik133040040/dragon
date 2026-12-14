@@ -129,4 +129,6 @@ export function init(scene) {
   well.position.set(village.x, groundY, village.z);
   scene.add(well);
   colliders.addCircle(village.x, village.z, 1.6);
+  // The well roof: high enough to walk under, but it stops the camera (no view through the roof).
+  colliders.addBox({ x: village.x, z: village.z, halfWidth: 1.9, halfDepth: 1.5, bottom: groundY + 2.2, top: groundY + 3.6 });
 }

@@ -12,6 +12,7 @@ export const EVENTS = Object.freeze({
   PLAYER_RESPAWNED: 'playerRespawned', // {} — the respawn button was pressed
   QUEST_COMPLETED: 'questCompleted', // { questId }
   QUEST_UPDATED: 'questUpdated', // { questId } — accepted or progressed (for the HUD)
+  SOUND: 'sound', // { name, x?, z?, volume? } — a one-shot sound effect (audio.js plays it)
 });
 
 const handlers = new Map();

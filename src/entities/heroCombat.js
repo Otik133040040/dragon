@@ -117,6 +117,7 @@ export function update(dt, { controls, cameraYaw }) {
     hero.rollTime = HERO.roll.duration;
     hero.invulnerable = Math.max(hero.invulnerable, HERO.roll.invulnerableTime);
     combatState.swingTime = 0;
+    events.emit(events.EVENTS.SOUND, { name: 'roll' });
   }
 
   // Block (hold right click) while there is stamina left.
@@ -129,6 +130,7 @@ export function update(dt, { controls, cameraYaw }) {
     combatState.swingHit = false;
     combatState.cooldown = HERO.sword.cooldown;
     hero.facing = cameraYaw;
+    events.emit(events.EVENTS.SOUND, { name: 'swing' });
   }
 
   hero.parts.lockFacing = hero.blocking || combatState.swingTime > 0;

@@ -159,10 +159,31 @@ export const SAVE = {
   autosaveInterval: 30, // seconds
 };
 
-/** Player settings stored in the save (menus to change them come in Phase 6). */
+/** Player settings stored in the save, changed in the main and pause menus. */
 export const SETTINGS = {
-  mouseSensitivity: 1, // multiplier on CAMERA.mouseSensitivity
+  mouseSensitivity: 1, // multiplier on the camera and dragon mouse sensitivity
   volume: 0.8,
+  sensitivityRange: { min: 0.3, max: 2.5 },
+};
+
+/** Synthesized sound (Phase 6). Volumes are 0..1 under the master volume. */
+export const AUDIO = {
+  sfxVolume: 0.9,
+  musicVolume: 0.32,
+  menuMusicLevel: 0.6, // music level while a menu or pause screen is open
+  hearingRange: 70, // positional sounds fade out over this distance
+  stepDistance: 1.8, // walking distance between footsteps
+  runStepDistance: 2.4,
+  windMaxVolume: 0.35,
+  fireVolume: 0.55,
+  moodFade: 1.2, // seconds to fade between music moods
+  tempo: { explore: 84, night: 66, dungeon: 56, boss: 138 }, // beats per minute
+};
+
+/** Tutorial at the start of a new game (Phase 6). */
+export const TUTORIAL = {
+  moveDistance: 5, // units walked to finish the first step
+  stepDelay: 0.8, // pause before the next step appears
 };
 
 /** Camera (PRD 8.6) */

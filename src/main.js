@@ -68,7 +68,9 @@ if (import.meta.env.DEV) {
     import('./dungeonGame.js'),
     import('./world/dungeonInterior.js'),
     import('./core/quality.js'),
-  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks, quests, npc, save, dayNight, grass, dungeonGame, dungeonInterior, qualityModule]) => {
+    import('./systems/audio.js'),
+    import('./ui/tutorial.js'),
+  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks, quests, npc, save, dayNight, grass, dungeonGame, dungeonInterior, qualityModule, audio, tutorial]) => {
     window.__dr = {
       THREE,
       scene,
@@ -106,6 +108,8 @@ if (import.meta.env.DEV) {
       dungeonInterior,
       quality: qualityModule,
       postfx,
+      audio,
+      tutorial,
       /** Renders one frame now and returns its draw calls and triangles (with post-processing). */
       measure() {
         renderer.info.reset();

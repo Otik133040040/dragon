@@ -16,7 +16,7 @@ const WORLD_ACTIVE = new Set([STATES.PLAYING, STATES.RIDING, STATES.DIALOG]);
 // States in which the player controls the hero or the dragon.
 const PLAYER_CONTROL = new Set([STATES.PLAYING, STATES.RIDING]);
 
-let current = STATES.CLICK_TO_PLAY;
+let current = STATES.MENU;
 let previous = null;
 const listeners = new Set();
 

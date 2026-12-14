@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import * as combat from '../systems/combat.js';
+import * as events from '../core/events.js';
 import * as particles from '../systems/particles.js';
 import * as colliders from '../world/colliders.js';
 import { createBoulderMesh } from './bossModel.js';
@@ -48,6 +49,7 @@ export function groundSlam(center, radius, damage, duration) {
   const cz = center.z;
   addTelegraph(new THREE.CircleGeometry(radius, 40), cx, cz, 0, duration, () => {
     combat.damageInRadius({ x: cx, z: cz }, radius, damage, { source: 'groundSlam' }, isPlayer);
+    events.emit(events.EVENTS.SOUND, { name: 'slam', x: cx, z: cz });
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * Math.PI * 2;
       const p = { x: cx + Math.cos(a) * radius * 0.7, y: groundY(cx, cz) + 0.3, z: cz + Math.sin(a) * radius * 0.7 };
@@ -66,6 +68,7 @@ export function axeSweep(center, yaw, angleDegrees, rangeUnits, damage, duration
   const direction = { x: -Math.sin(yaw), y: 0, z: -Math.cos(yaw) };
   addTelegraph(geometry, center.x, center.z, yaw, duration, () => {
     combat.damageInCone(origin, direction, rangeUnits, angleDegrees, damage, { source: 'axeSweep' }, isPlayer);
+    events.emit(events.EVENTS.SOUND, { name: 'sweep', x: center.x, z: center.z });
     for (let i = 0; i < 10; i++) {
       const a = yaw - half + (i / 9) * half * 2;
       const p = { x: center.x - Math.sin(a) * rangeUnits * 0.8, y: center.y + 1, z: center.z - Math.cos(a) * rangeUnits * 0.8 };
@@ -80,6 +83,7 @@ export function boulderThrow(from, target, radius, damage, duration) {
   const tz = target.z;
   const entry = addTelegraph(new THREE.CircleGeometry(radius, 32), tx, tz, 0, duration, () => {
     combat.damageInRadius({ x: tx, z: tz }, radius, damage, { source: 'boulder' }, isPlayer);
+    events.emit(events.EVENTS.SOUND, { name: 'boulder', x: tx, z: tz });
     particles.burst('dust', { x: tx, y: groundY(tx, tz) + 0.4, z: tz }, 22, 5, 1.5);
   });
   entry.boulder = createBoulderMesh();

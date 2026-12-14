@@ -4,6 +4,7 @@
 // Factions: 'player', 'enemy', 'boss', 'dummy'.
 
 import { HERO } from '../config.js';
+import * as events from '../core/events.js';
 
 const targets = new Set();
 
@@ -45,6 +46,11 @@ export function applyDamage(target, amount, info = {}) {
   if (target.blocking && info.from && isInFront(target, info.from)) {
     damage *= 1 - HERO.block.damageReduction;
     target.onBlock?.(info);
+    events.emit(events.EVENTS.SOUND, { name: 'block' });
+  } else if (info.source !== 'dragonFire') {
+    // Fire damage is continuous: its sound is the fire loop.
+    const name = target.faction === 'player' ? 'hurt' : 'hit';
+    events.emit(events.EVENTS.SOUND, { name, x: target.position.x, z: target.position.z });
   }
 
   target.hp = Math.max(0, target.hp - damage);
