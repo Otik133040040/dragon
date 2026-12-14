@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dragon Realm</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- 3D canvas is appended here by main.js -->
+    <div id="game"></div>
+
+    <!-- HUD (health, stamina, gold, compass, minimap) — filled in later phases -->
+    <div id="hud"></div>
+
+    <!-- Full-screen overlays: click to play, pause, game over, victory -->
+    <div id="screens"></div>
+
+    <!-- Dev-only debug panel (F3) -->
+    <div id="debug" hidden></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "dragon-realm",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "simplex-noise": "^4.0.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "lil-gui": "^0.21.0",
+    "task-master-ai": "^0.43.1",
+    "vite": "^8.4.2"
+  }
+}

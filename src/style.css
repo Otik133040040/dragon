@@ -1,0 +1,116 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1a1220;
+  color: #f4ead8;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  user-select: none;
+}
+
+#game,
+#game canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#hud,
+#screens {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- Full-screen overlays ---------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: radial-gradient(ellipse at center, rgba(30, 18, 40, 0.55), rgba(20, 10, 25, 0.85));
+  pointer-events: auto;
+  cursor: pointer;
+  text-align: center;
+}
+
+.screen[hidden] {
+  display: none;
+}
+
+.screen h1 {
+  margin: 0;
+  font-size: clamp(36px, 6vw, 72px);
+  letter-spacing: 0.06em;
+  color: #ffcf8a;
+  text-shadow: 0 4px 24px rgba(255, 120, 60, 0.45);
+}
+
+.screen .subtitle {
+  margin: 0;
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+.screen .prompt {
+  margin-top: 18px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: rgba(255, 207, 138, 0.15);
+  border: 1px solid rgba(255, 207, 138, 0.5);
+  font-size: 18px;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+.screen .hint {
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+.screen .error {
+  min-height: 1em;
+  font-size: 13px;
+  color: #ff9c8a;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Debug panel (dev only) ---------- */
+
+#debug {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  font: 12px/1.5 Consolas, "Courier New", monospace;
+  white-space: pre;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#debug[hidden] {
+  display: none;
+}

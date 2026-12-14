@@ -1,0 +1,844 @@
+{
+  "master": {
+    "tasks": [
+      {
+        "id": "1",
+        "title": "Phase 0 — Project setup",
+        "description": "Set up the Vite + Three.js project in this folder with the architecture foundation (config, state machine, event bus, game loop), the click-to-play screen, and the F3 debug panel.",
+        "status": "review",
+        "priority": "high",
+        "dependencies": [],
+        "details": "PRD sections 3, 4, 5, 6, 8, 9 (Phase 0). The project lives in the root of this folder, not a subfolder. The npm cache goes to D:/npm-cache via .npmrc (drive C is nearly full). No CDN, no asset files. Use renderer.setAnimationLoop and THREE.Timer (Clock is deprecated).",
+        "testStrategy": "`npm run dev` runs and the basic scene shows at http://localhost:5173 with no Console errors. Clicking the screen enables pointer lock; Esc or switching tabs enters PAUSED. F3 shows FPS, position and state; lil-gui can change config values. `git status` is clean after the first commit.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Initialize Vite and dependencies",
+            "description": "Create a vanilla Vite project in this folder and install three, simplex-noise and lil-gui (dev).",
+            "status": "done",
+            "dependencies": [],
+            "details": "`npm create vite@latest . -- --template vanilla`, ignoring existing files (PRD.md, CLAUDE.md, .npmrc, .claude/, .taskmaster/). `npm install three simplex-noise` and `npm install -D lil-gui`. Make sure .npmrc still contains cache=D:/npm-cache. Remove the Vite sample files (counter.js, logos).",
+            "updatedAt": "2026-12-14T08:03:34.769Z",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Local Git and .gitignore",
+            "description": "Run git init and create .gitignore.",
+            "status": "done",
+            "dependencies": [
+              "1.1"
+            ],
+            "details": ".gitignore contains node_modules and dist. No remote.",
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:03:34.860Z"
+          },
+          {
+            "id": 3,
+            "title": "Folder structure and empty modules",
+            "description": "Create every folder and module file listed in PRD section 4.",
+            "status": "done",
+            "dependencies": [
+              "1.1"
+            ],
+            "details": "src/core, src/world, src/entities, src/systems, src/ui with empty files that export stubs (e.g. `export function update(dt) {}`) so imports do not fail.",
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:03:34.886Z"
+          },
+          {
+            "id": 4,
+            "title": "config.js",
+            "description": "Fill in every constant from PRD sections 5 and 8.",
+            "status": "done",
+            "dependencies": [
+              "1.3"
+            ],
+            "details": "WORLD (size 800, bounds ±400), LOCATIONS (spawn, village, lake, river, bridge, mushroom forest, troll forest, dungeon door, castle), HERO, DRAGON, ENEMIES (troll, skeleton), BOSS, DEATH (10% gold penalty), SAVE (key, version 1, autosave every 30 s), CAMERA, QUALITY (low/high).",
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:03:34.908Z"
+          },
+          {
+            "id": 5,
+            "title": "State machine and event bus",
+            "description": "Implement core/state.js and core/events.js.",
+            "status": "done",
+            "dependencies": [
+              "1.3"
+            ],
+            "details": "States: CLICK_TO_PLAY, MENU, PLAYING, RIDING, DIALOG, PAUSED, GAME_OVER, VICTORY with setState/getState and onEnter/onExit listeners. Event bus: on, off, emit. Event list as in PRD section 6.",
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:03:34.931Z"
+          },
+          {
+            "id": 6,
+            "title": "Game loop",
+            "description": "main.js with setAnimationLoop, THREE.Timer, dt clamped to 0.1 s, and update(dt) per state.",
+            "status": "done",
+            "dependencies": [
+              "1.4",
+              "1.5"
+            ],
+            "details": "main.js only calls the update functions relevant to the current state (PAUSED/GAME_OVER/VICTORY do not update the world). Avoid per-frame allocations.",
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:03:34.948Z"
+          },
+          {
+            "id": 7,
+            "title": "Basic scene",
+            "description": "Renderer, camera, lights and a ground plane, with resize handling.",
+            "status": "done",
+            "dependencies": [
+              "1.6"
+            ],
+            "details": "WebGLRenderer with antialias, pixelRatio capped at 2, shadowMap PCFShadowMap. Temporary ground plane (replaced by terrain in Phase 1).",
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:03:34.971Z"
+          },
+          {
+            "id": 8,
+            "title": "Click-to-play screen and auto pause",
+            "description": "A CLICK_TO_PLAY screen that enables pointer lock, plus automatic pause.",
+            "status": "done",
+            "dependencies": [
+              "1.5",
+              "1.7"
+            ],
+            "details": "Click → requestPointerLock → PLAYING. pointerlockchange (lock lost) and visibilitychange (tab hidden) while PLAYING/RIDING → PAUSED. Disable contextmenu on the canvas. screens.js owns the UI.",
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:03:34.992Z"
+          },
+          {
+            "id": 9,
+            "title": "F3 debug panel and lil-gui",
+            "description": "core/debug.js: FPS, player position and state panel; lil-gui to tune config.",
+            "status": "done",
+            "dependencies": [
+              "1.4",
+              "1.6"
+            ],
+            "details": "Active only when import.meta.env.DEV. F3 toggles the panel. lil-gui folders per config section (hero, dragon, enemies, boss). Not included in production builds.",
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:03:35.012Z"
+          }
+        ],
+        "updatedAt": "2026-12-14T08:03:43.321Z"
+      },
+      {
+        "id": "2",
+        "title": "Phase 1 — World",
+        "description": "Build the Azura Valley from code: terrain, water, blue-leaved trees, mushrooms, village, castle, dungeon door, third-person hero, camera and golden-hour lighting.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [
+          "1"
+        ],
+        "details": "PRD sections 5, 8.6, 9 (Phase 1). All positions come from config LOCATIONS. Every entity uses getHeight(x, z). No asset files: water uses a custom shader (not the Water addon). Trees use InstancedMesh. Related skills: threejs-shaders, threejs-lighting, threejs-performance, threejs-geometry. Visual target: stylized 3D per PRD section 1.1.",
+        "testStrategy": "Explore the whole map: the hero follows the ground height, cannot pass through houses or the castle, and cannot leave the ±400 bounds. The camera never goes below the ground. Pick up a mushroom with E and check the itemCollected event in the Console/F3. Approaching the dungeon door fires areaEntered. FPS stays ≥ 30 on an integrated GPU (check F3).",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Terrain and getHeight",
+            "description": "terrain.js: hills from simplex-noise and the getHeight(x, z) function.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Highest hill at the castle location, flattened village area, basins for the lake and the river bed. getHeight is used by every entity and must be fast (no raycasting). Varied green vertex colors.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Lake and river water",
+            "description": "water.js: water surface with a custom shader.",
+            "status": "pending",
+            "dependencies": [
+              "2.1"
+            ],
+            "details": "Waves and normals from noise in the shader, sun reflection (specular/fresnel). No texture files. The river runs east from the lake as defined in config.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Trees, rocks and bridge",
+            "description": "props.js: blue-leaved trees (InstancedMesh), rocks and a stone bridge.",
+            "status": "pending",
+            "dependencies": [
+              "2.1",
+              "2.2"
+            ],
+            "details": "No trees in water, on village paths, or in the castle arena. The bridge sits at LOCATIONS.bridge and can be walked on (its height is taken into account for the hero's footing).",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Collectible mushrooms",
+            "description": "Mushrooms in the mushroom forest that are picked up with E.",
+            "status": "pending",
+            "dependencies": [
+              "2.1"
+            ],
+            "details": "At least 7 mushrooms (the quest needs 5). On pickup: hide it and emit itemCollected { item: 'mushroom' }. Show a 'Press E' hint when near.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Village",
+            "description": "village.js: 6–8 houses with colliders and a well in the center.",
+            "status": "pending",
+            "dependencies": [
+              "2.1"
+            ],
+            "details": "Houses from primitives (walls, roof). Simple box colliders. The well at LOCATIONS.spawn is the respawn point.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "Castle",
+            "description": "castle.js: castle exterior on the hill with a south gate and colliders.",
+            "status": "pending",
+            "dependencies": [
+              "2.1"
+            ],
+            "details": "Walls, towers, and a gate that can later be closed (Phase 3). The inner courtyard is prepared as the boss arena.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 7,
+            "title": "Dungeon entrance",
+            "description": "dungeon.js: a door in the cliff side (exterior only).",
+            "status": "pending",
+            "dependencies": [
+              "2.1"
+            ],
+            "details": "When the hero enters the door radius, emit areaEntered { area: 'dungeonDoor' } once per visit. The interior comes in Phase 5b.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 8,
+            "title": "Third-person hero",
+            "description": "hero.js: primitive model, WASD, mouse look, jump, gravity, collision.",
+            "status": "pending",
+            "dependencies": [
+              "2.1",
+              "2.5",
+              "2.6"
+            ],
+            "details": "Walk 5, run 9 (stamina from config). Follows getHeight, capsule collision against house/castle colliders, world bounds. Simple procedural walk animation (arm/leg swing).",
+            "parentId": "undefined"
+          },
+          {
+            "id": 9,
+            "title": "Third-person camera",
+            "description": "camera.js: camera follows the hero and does not clip through terrain or walls.",
+            "status": "pending",
+            "dependencies": [
+              "2.8"
+            ],
+            "details": "Mouse orbit with clamped distance. When blocked by terrain (getHeight) or a collider, the camera moves closer to the player. Smoothing with MathUtils.damp.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 10,
+            "title": "Golden-hour lighting",
+            "description": "Warm directional light, hemisphere light, and shadows that follow the player.",
+            "status": "pending",
+            "dependencies": [
+              "2.8"
+            ],
+            "details": "The directional shadow camera follows the hero (instead of covering the whole map), mapSize 2048 on high quality, normalBias to prevent shadow acne.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 11,
+            "title": "PBR materials, sky environment light and tone mapping",
+            "description": "Give the world the stylized 3D look from PRD section 1.1.",
+            "status": "pending",
+            "dependencies": [
+              "2.1",
+              "2.10"
+            ],
+            "details": "MeshStandardMaterial with per-object roughness/metalness and vertex colors (no textures). Environment light generated from a procedural sky scene with PMREMGenerator (no HDR file). ACES Filmic tone mapping, distance fog. Sunset palette from section 1.1.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-12-14T08:00:00.000Z"
+      },
+      {
+        "id": "3",
+        "title": "Phase 2 — Dragon",
+        "description": "A red dragon that can be ridden, summoned, flown, and breathes fire.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [
+          "2"
+        ],
+        "details": "PRD sections 7, 8.2, 8.6, 9 (Phase 2). Fire breath calls combat.applyDamage() (a stub for now); the effect on real enemies is tested in Phase 3. Controls follow the table in section 7.",
+        "testStrategy": "Approach the dragon → 'Press F to mount' appears. F mounts (state RIDING) with a 0.5 s camera transition. Fly with W/S, Space/Shift and the mouse; the dragon does not pass through terrain and stays at most 150 units above the ground. F over water → 'Cannot land here'. R summons the dragon with a 10 s cooldown. Fire reduces the training dummy's HP.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Dragon model and wings",
+            "description": "dragon.js: red dragon from primitives with flapping wings.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Built from curved geometry, not boxes (PRD section 1.1): body and neck from TubeGeometry/LatheGeometry, head, legs, and wings as curved membranes. Procedural flapping, faster when climbing.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Segmented tail",
+            "description": "A tail of at least 10 segments that trails the movement with a delay.",
+            "status": "pending",
+            "dependencies": [
+              "3.1"
+            ],
+            "details": "Follow-the-leader or spring chain; each segment tapers toward the tip. Must look fluid when turning.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Mounting and dismounting",
+            "description": "'Press F' hint, mount/dismount, and landing rules.",
+            "status": "pending",
+            "dependencies": [
+              "3.1"
+            ],
+            "details": "Mount distance < 5 units. State PLAYING ↔ RIDING. Cannot land over water (check the lake/river LOCATIONS); show a message.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Flight controls",
+            "description": "Flight movement per the control table, with height limits.",
+            "status": "pending",
+            "dependencies": [
+              "3.3"
+            ],
+            "details": "Speed 15–40 (W/S), Space climbs, Shift descends, mouse steers. Clamp to getHeight + margin and at most 150 above the ground. World bounds ±400.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Summon the dragon (R)",
+            "description": "The dragon flies to the player and lands within about 3 s.",
+            "status": "pending",
+            "dependencies": [
+              "3.4"
+            ],
+            "details": "10 s cooldown, not available inside the dungeon or castle. The dragon lands on the nearest dry ground.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "Dragon camera",
+            "description": "Camera follows behind the dragon with a 0.5 s transition.",
+            "status": "pending",
+            "dependencies": [
+              "3.3"
+            ],
+            "details": "Smooth (eased) transition between the hero camera and the dragon camera on mount and dismount. Still never clips through terrain.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 7,
+            "title": "Fire breath and training dummy",
+            "description": "particles.js: glowing fire; the fire area calls combat.applyDamage().",
+            "status": "pending",
+            "dependencies": [
+              "3.4"
+            ],
+            "details": "15-unit cone in front of the dragon, 30 damage/second. Limit the particle count (pool). Does not hurt NPCs. A training dummy with HP near the village for testing.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-12-14T07:30:00.000Z"
+      },
+      {
+        "id": "4",
+        "title": "Phase 3 — Combat and boss",
+        "description": "Hero combat system, trolls and skeletons, the boss Varkhul in the castle, and the game over and victory screens.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [
+          "3"
+        ],
+        "details": "PRD sections 8.1, 8.3, 8.4, 8.5, 9 (Phase 3). All numbers come from config.js. Combat only emits events (enemyKilled, goldChanged, playerDied) and never calls quests directly.",
+        "testStrategy": "Fight trolls and skeletons: sword, block (-70% from the front) and roll (0.4 s invulnerability) work and use stamina. Enemies chase within their radius, return when the player is > 40 units away, drop gold and respawn. Dragon fire hurts enemies. Varkhul: a red marker before each attack, phase 2 below 50% HP. Dying → game over → respawn at the well with -10% gold and the boss reset. Defeating the boss → victory screen.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "combat.js",
+            "description": "applyDamage, hitboxes, temporary invulnerability and events.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "applyDamage(target, amount, source) accounts for blocking and i-frames. Simple sphere/cone hitboxes. Emits enemyKilled, goldChanged, playerDied.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Hero attacks",
+            "description": "Sword, block and roll with stamina.",
+            "status": "pending",
+            "dependencies": [
+              "4.1"
+            ],
+            "details": "Sword 20 damage, 0.6 s cooldown, procedural swing animation. Block with right click (-70% from the front, 10 stamina per blocked hit). Roll with Q (25 stamina, 0.4 s invulnerability). Stamina regenerates 20/s after 1 s.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Basic HUD",
+            "description": "hud.js: health and stamina bars at the bottom left.",
+            "status": "pending",
+            "dependencies": [
+              "4.2"
+            ],
+            "details": "HTML/CSS over the canvas, updated only when values change.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Trolls and skeletons",
+            "description": "enemy.js: chase-and-attack AI with health bars above their heads.",
+            "status": "pending",
+            "dependencies": [
+              "4.1"
+            ],
+            "details": "Numbers from config (HP, damage, speed, aggro, leash 40). Spawn in the troll forest and around the dungeon door. Clearly different primitive models (big slow troll, thin fast skeleton).",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Loot and respawn",
+            "description": "Enemies drop gold on death and respawn.",
+            "status": "pending",
+            "dependencies": [
+              "4.4"
+            ],
+            "details": "Gold is picked up automatically when near and emits goldChanged. Trolls respawn after 60 s, skeletons after 45 s, in their zone.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "Dragon fire hurts enemies",
+            "description": "Connect the fire breath to real enemies.",
+            "status": "pending",
+            "dependencies": [
+              "4.4"
+            ],
+            "details": "The Phase 2 fire area uses combat.applyDamage on trolls/skeletons. The training dummy may stay.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 7,
+            "title": "Boss Varkhul",
+            "description": "boss.js: castle arena, 3 telegraphed attacks, and phase 2.",
+            "status": "pending",
+            "dependencies": [
+              "4.1",
+              "4.2"
+            ],
+            "details": "Varkhul is a knight made of angular, irregular stone chunks with a large axe (PRD section 1.1). The gate closes when the player enters the arena. 600 HP with a large health bar at the top of the screen. Ground Slam (r6, 30), Axe Sweep (120° cone, range 5, 25), Boulder Throw (r3, 20). 1 s red marker; phase 2 (HP < 50%): +30% speed, 0.6 s marker, 3 boulders. Emits enemyKilled { type: 'boss' }.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 8,
+            "title": "Game over, respawn and victory",
+            "description": "screens.js: GAME_OVER and VICTORY screens.",
+            "status": "pending",
+            "dependencies": [
+              "4.7"
+            ],
+            "details": "Death → GAME_OVER with a respawn button: back at the village well, full HP, -10% gold, boss reset and gate reopened. Boss defeated → VICTORY.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-12-14T07:30:00.000Z"
+      },
+      {
+        "id": "5",
+        "title": "Phase 4 — Quests and HUD",
+        "description": "Village NPCs, dialogue, 5 event-driven quests, the quest log, the full HUD, and saving to localStorage.",
+        "status": "pending",
+        "priority": "high",
+        "dependencies": [
+          "4"
+        ],
+        "details": "PRD sections 6, 8.5, 9 (Phase 4). Quest data is a plain array in quests.js and progresses only through the event bus. Versioned save schema; invalid saves are ignored without errors.",
+        "testStrategy": "Talk to the 5 NPCs (E) and accept quests. Complete all five: mushrooms, 3 trolls, letter to the bridge guard, dungeon door, boss. Check progress in the quest log (J), gold rewards and notifications. Reload the page: position, gold and quests are restored. Corrupt localStorage by hand → the game starts fresh with no errors.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Village NPCs",
+            "description": "5 NPCs with floating names above their heads.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Primitive models with different clothing colors. One of them is the bridge guard at LOCATIONS.bridge. Names use sprites or HTML labels that always face the camera.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Dialogue",
+            "description": "dialogue.js: dialogue box opened with E and the DIALOG state.",
+            "status": "pending",
+            "dependencies": [
+              "5.1"
+            ],
+            "details": "Cursor is free during dialogue and hero input stops. Emits npcTalked { npcId }. Simple choices: accept quest / close.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Quest system",
+            "description": "quests.js: quest array, event listeners, rewards and notifications.",
+            "status": "pending",
+            "dependencies": [
+              "5.2"
+            ],
+            "details": "The 5 quests from PRD section 9 Phase 4, each with id, giver, trigger event, target and gold reward. Emits questCompleted and goldChanged. On-screen notification on progress and completion.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Quest log (J)",
+            "description": "questlog.js: active quests, progress and completed quests.",
+            "status": "pending",
+            "dependencies": [
+              "5.3"
+            ],
+            "details": "Panel toggled with J; does not pause the game.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Compass and gold",
+            "description": "Compass at the top of the screen and the gold counter.",
+            "status": "pending",
+            "dependencies": [
+              "5.3"
+            ],
+            "details": "The compass shows cardinal directions and a marker for the active quest.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "Minimap",
+            "description": "minimap.js: round minimap at the bottom right, M to enlarge.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Drawn on a 2D canvas: main locations, player position and facing, nearby enemies. Redrawn at a low rate to stay cheap.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 7,
+            "title": "Save and load",
+            "description": "save.js: versioned schema, autosave, and load on page open.",
+            "status": "pending",
+            "dependencies": [
+              "5.3"
+            ],
+            "details": "Key dragonRealm.save. Autosave on quest completion, every 30 s, and on pause. Validate version and structure; on failure, ignore and start fresh.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 8,
+            "title": "Quest tracker",
+            "description": "Quest tracker at the top left of the HUD showing the active quest and its progress.",
+            "status": "pending",
+            "dependencies": [
+              "5.3"
+            ],
+            "details": "Dark semi-transparent panel with rounded corners (PRD section 1.1). Updates on quest events only.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-12-14T08:00:00.000Z"
+      },
+      {
+        "id": "6",
+        "title": "Phase 5a — World visuals",
+        "description": "Sky, day-night cycle, sunset, fog, wind-blown grass, and bloom.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [
+          "5"
+        ],
+        "details": "PRD section 9 (Phase 5a). Related skills: threejs-shaders (grass, sky), threejs-lighting, threejs-postprocessing (bloom). Keep FPS above the targets.",
+        "testStrategy": "A full day lasts about 10 minutes (speed it up via lil-gui to check). At night, stars and a full moon appear. Grass sways and does not grow on paths or water. FPS in F3 does not drop below the targets compared to before this phase.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Sky and day-night cycle",
+            "description": "sky.js: sky gradient, sun, stars and full moon.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Sky shader with no textures. The sun position drives the directional light and ambient color. Day length from config.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Sunset and fog",
+            "description": "Long shadows in the evening and thin fog in the valley.",
+            "status": "pending",
+            "dependencies": [
+              "6.1"
+            ],
+            "details": "Height/distance-based fog (FogExp2 or a shader chunk) whose color follows the time of day.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Wind-blown grass",
+            "description": "Grass with a shader and instancing.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Instanced blades with wind displacement in the vertex shader. Only around the player (moving chunks) for performance. Count comes from the quality config.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Light bloom",
+            "description": "Light post-processing bloom or god rays.",
+            "status": "pending",
+            "dependencies": [
+              "6.1"
+            ],
+            "details": "EffectComposer with bloom from three/addons. Can be disabled (used by the quality toggle in Phase 5b).",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Ambient occlusion",
+            "description": "Light SSAO/GTAO so corners, gaps and object bases blend into the ground.",
+            "status": "pending",
+            "dependencies": [
+              "6.4"
+            ],
+            "details": "GTAOPass or SSAOPass from three/addons in the existing composer, tuned to stay cheap. Disabled on Low quality (Phase 5b).",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-12-14T08:00:00.000Z"
+      },
+      {
+        "id": "7",
+        "title": "Phase 5b — Dungeon, quality and performance",
+        "description": "Dungeon interior with torches and lava, the Low/High quality toggle, and meeting the FPS targets.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [
+          "6"
+        ],
+        "details": "PRD sections 9 (Phase 5b) and 10. At most about 4 dynamic lights. Related skills: threejs-performance, threejs-shaders.",
+        "testStrategy": "Enter the dungeon through the door, defeat the skeletons, open the gold chest and leave again. The dragon cannot be summoned inside. The Low/High toggle in the pause menu takes effect immediately. Measure with F3: ≥ 60 FPS (High, mid-range GPU), ≥ 30 FPS (Low, integrated GPU).",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Dungeon interior",
+            "description": "A dark dungeon area entered through the Phase 1 door.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Separate area (underground or a separate scene) with a fade transition. Simple wall collision.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Torches and lava",
+            "description": "Flickering torches and glowing lava cracks.",
+            "status": "pending",
+            "dependencies": [
+              "7.1"
+            ],
+            "details": "Torch light flicker (only a few nearest point lights active), lava with an animated emissive shader.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Dungeon skeletons and chest",
+            "description": "Several skeletons inside the dungeon and one chest with gold.",
+            "status": "pending",
+            "dependencies": [
+              "7.1"
+            ],
+            "details": "The chest opens with E, once only (its state goes into the save).",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Quality toggle",
+            "description": "Low/High in the pause menu.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Controls shadows (mapSize/on-off), grass count, view distance (far/fog), post-processing (SSAO and bloom off on Low) and pixelRatio. The choice is stored in save.settings.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Profiling and FPS optimization",
+            "description": "Measure and fix performance until the targets are met.",
+            "status": "pending",
+            "dependencies": [
+              "7.2",
+              "7.4"
+            ],
+            "details": "Check renderer.info (draw calls, triangles) in F3. Merge static geometry, make sure instancing is used, avoid per-frame allocations, limit particles.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-12-14T07:30:00.000Z"
+      },
+      {
+        "id": "8",
+        "title": "Phase 6 — Polish",
+        "description": "Main menu, settings, sound and music synthesized with the Web Audio API, and a short tutorial.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [
+          "7"
+        ],
+        "details": "PRD section 9 (Phase 6). No audio files: every sound comes from Web Audio oscillators, noise buffers and filters. The AudioContext is created/resumed only after the first click.",
+        "testStrategy": "Main menu and pause menu work; mouse sensitivity and volume apply immediately and persist after reload. Footsteps, sword, fire and background music are audible; no autoplay warnings in the Console. The tutorial appears in a new game and not again once finished.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Audio foundation",
+            "description": "audio.js: AudioContext, master gain, and unlock on click.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Separate SFX and music buses with their own volume. A play(name) function for effects.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Sound effects",
+            "description": "Footsteps, sword, hit, block, dragon fire, wing flaps.",
+            "status": "pending",
+            "dependencies": [
+              "8.1"
+            ],
+            "details": "Synthesized from noise + filters + envelopes. Small random pitch variation to avoid monotony. Triggered through the event bus.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Background music",
+            "description": "Simple procedural music.",
+            "status": "pending",
+            "dependencies": [
+              "8.1"
+            ],
+            "details": "Melodic/ambient patterns with oscillators, switching mood during the boss fight.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Menus and settings",
+            "description": "Main menu, pause menu, mouse sensitivity and volume.",
+            "status": "pending",
+            "dependencies": [
+              "8.1"
+            ],
+            "details": "Continue / new game in the main menu. Settings are stored in save.settings.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Tutorial",
+            "description": "Short guidance at the start of the game.",
+            "status": "pending",
+            "dependencies": [
+              "8.4"
+            ],
+            "details": "Step by step: move, jump, talk to an NPC, summon and ride the dragon, attack. Skippable; its state is saved.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-12-14T07:30:00.000Z"
+      },
+      {
+        "id": "9",
+        "title": "Phase 7 — Local playtest",
+        "description": "Play to the end, fix bugs, tune numbers, check FPS, and list original ideas.",
+        "status": "pending",
+        "priority": "medium",
+        "dependencies": [
+          "8"
+        ],
+        "details": "PRD section 9 (Phase 7). Do not add any deployment, packaging, upload, or external service.",
+        "testStrategy": "One full playthrough from a new game to the victory screen with no Console errors and no major bugs. FPS meets the targets in both quality modes.",
+        "subtasks": [
+          {
+            "id": 1,
+            "title": "Full playthrough",
+            "description": "Play from start to finish and note bugs and stiff parts.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Record them in a list (e.g. BUGS.md) with reproduction steps.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 2,
+            "title": "Fix bugs",
+            "description": "Review the code for bugs, Console errors and performance problems, then fix them one by one.",
+            "status": "pending",
+            "dependencies": [
+              "9.1"
+            ],
+            "details": "One fix per commit. Do not change unrelated code.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 3,
+            "title": "Tune gameplay numbers",
+            "description": "Tune speed, damage and stamina with lil-gui.",
+            "status": "pending",
+            "dependencies": [
+              "9.1"
+            ],
+            "details": "Copy the final values into config.js.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 4,
+            "title": "Check FPS",
+            "description": "Measure FPS in Low and High modes.",
+            "status": "pending",
+            "dependencies": [
+              "9.2"
+            ],
+            "details": "Record the results and the device used.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 5,
+            "title": "Quest state in F3",
+            "description": "Extend the debug panel with the current quest state.",
+            "status": "pending",
+            "dependencies": [],
+            "details": "Dev mode only.",
+            "parentId": "undefined"
+          },
+          {
+            "id": 6,
+            "title": "List of original ideas",
+            "description": "Write down ideas for the next iteration.",
+            "status": "pending",
+            "dependencies": [
+              "9.1"
+            ],
+            "details": "Start from PRD section 14 and add your own ideas.",
+            "parentId": "undefined"
+          }
+        ],
+        "updatedAt": "2026-12-14T07:30:00.000Z"
+      }
+    ],
+    "metadata": {
+      "version": "1.0.0",
+      "lastModified": "2026-12-14T08:03:43.321Z",
+      "taskCount": 9,
+      "completedCount": 0,
+      "tags": [
+        "master"
+      ]
+    }
+  }
+}
