@@ -5,7 +5,7 @@
         "id": "1",
         "title": "Phase 0 — Project setup",
         "description": "Set up the Vite + Three.js project in this folder with the architecture foundation (config, state machine, event bus, game loop), the click-to-play screen, and the F3 debug panel.",
-        "status": "review",
+        "status": "done",
         "priority": "high",
         "dependencies": [],
         "details": "PRD sections 3, 4, 5, 6, 8, 9 (Phase 0). The project lives in the root of this folder, not a subfolder. The npm cache goes to D:/npm-cache via .npmrc (drive C is nearly full). No CDN, no asset files. Use renderer.setAnimationLoop and THREE.Timer (Clock is deprecated).",
@@ -121,7 +121,7 @@
             "updatedAt": "2026-12-14T08:03:35.012Z"
           }
         ],
-        "updatedAt": "2026-12-14T08:03:43.321Z"
+        "updatedAt": "2026-12-14T08:09:54.639Z"
       },
       {
         "id": "2",
@@ -833,9 +833,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-14T08:03:43.321Z",
+      "lastModified": "2026-12-14T08:09:54.639Z",
       "taskCount": 9,
-      "completedCount": 0,
+      "completedCount": 1,
       "tags": [
         "master"
       ]
