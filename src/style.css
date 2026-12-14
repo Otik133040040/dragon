@@ -561,3 +561,44 @@ body {
 #debug[hidden] {
   display: none;
 }
+
+/* ---------- Fade (dungeon door) ---------- */
+
+.fade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Pause menu: quality ---------- */
+
+.quality-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.quality-toggle span {
+  margin-right: 6px;
+  opacity: 0.8;
+}
+
+.quality-toggle button {
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 207, 138, 0.45);
+  background: rgba(255, 207, 138, 0.08);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.quality-toggle button.active {
+  background: rgba(255, 207, 138, 0.35);
+  border-color: #ffcf8a;
+  color: #fff3dc;
+}

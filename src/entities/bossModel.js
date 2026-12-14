@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { mulberry32 } from '../core/random.js';
+import { mergeStatic } from '../core/mergeStatic.js';
 
 const rng = mulberry32(777);
 
@@ -125,7 +126,9 @@ export function createBossModel() {
     }
   });
 
-  return { root, parts: { body, head, legs, arms, axe, eyes, core }, materials: { stone, darkStone, glow } };
+  const parts = { body, head, legs, arms, axe, eyes, core };
+  mergeStatic(root, parts);
+  return { root, parts, materials: { stone, darkStone, glow } };
 }
 
 const boulderMaterial = new THREE.MeshStandardMaterial({ color: 0x6e6862, roughness: 1, flatShading: true });

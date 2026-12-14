@@ -27,6 +27,7 @@ export function isValid(data) {
   }
   if (typeof bossDefeated !== 'boolean') return false;
   if (settings !== undefined && !isObject(settings)) return false;
+  if (data.dungeonChestOpened !== undefined && typeof data.dungeonChestOpened !== 'boolean') return false;
   return true;
 }
 

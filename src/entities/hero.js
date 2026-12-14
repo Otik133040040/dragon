@@ -5,7 +5,6 @@ import * as THREE from 'three';
 import { HERO, WORLD, LOCATIONS } from '../config.js';
 import * as input from '../core/input.js';
 import * as colliders from '../world/colliders.js';
-import { isDeepWater } from '../world/terrain.js';
 import { damp, dampAngle, yawFromDirection } from '../core/math.js';
 import { createHeroModel } from './heroModel.js';
 
@@ -135,8 +134,7 @@ export function update(dt, { controls, cameraYaw }) {
     if (!rolling && !hero.parts.lockFacing) hero.facing = dampAngle(hero.facing, yawFromDirection(move.x, move.z), 12, dt);
   }
   const bound = WORLD.bound - 2;
-  hero.position.x = THREE.MathUtils.clamp(hero.position.x, -bound, bound);
-  hero.position.z = THREE.MathUtils.clamp(hero.position.z, -bound, bound);
+  colliders.clampToWorld(hero.position, bound);
   colliders.resolve(hero.position, RADIUS, hero.position.y);
 
   // ---------- Vertical: gravity, jump, ground snap ----------
@@ -162,7 +160,7 @@ export function update(dt, { controls, cameraYaw }) {
 
 function tryMove(dx, dz) {
   next.set(hero.position.x + dx, 0, hero.position.z + dz);
-  if (isDeepWater(colliders.groundHeight(next.x, next.z))) return;
+  if (colliders.isWater(next.x, next.z)) return;
   hero.position.x = next.x;
   hero.position.z = next.z;
 }

@@ -2,7 +2,7 @@
 // and walkable surfaces (the bridge deck). Everything is 2D on the XZ plane
 // plus a vertical range for boxes.
 
-import { getHeight } from './terrain.js';
+import { getHeight, isDeepWater } from './terrain.js';
 import { clamp } from '../core/math.js';
 
 const boxes = [];
@@ -48,18 +48,45 @@ export function addCircle(x, z, radius) {
   return circle;
 }
 
-/** surface: { minX, maxX, minZ, maxZ, heightAt(x, z) } */
+/**
+ * surface: { minX, maxX, minZ, maxZ, heightAt(x, z), replace? }
+ * A `replace` surface stands in for the terrain completely (the dungeon floor).
+ */
 export function addSurface(surface) {
   surfaces.push(surface);
 }
 
+function inside(s, x, z) {
+  return x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ;
+}
+
 /** Terrain height, raised by any walkable surface (bridge) at this point. */
 export function groundHeight(x, z) {
-  let h = getHeight(x, z);
+  let h = null;
   for (const s of surfaces) {
-    if (x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ) h = Math.max(h, s.heightAt(x, z));
+    if (!inside(s, x, z)) continue;
+    if (s.replace) return s.heightAt(x, z);
+    h = Math.max(h ?? getHeight(x, z), s.heightAt(x, z));
   }
-  return h;
+  return h ?? getHeight(x, z);
+}
+
+/** True inside an area that replaces the terrain (the dungeon interior). */
+export function isUnderground(x, z) {
+  for (const s of surfaces) if (s.replace && inside(s, x, z)) return true;
+  return false;
+}
+
+/** Deep water that blocks walking (never inside the dungeon). */
+export function isWater(x, z) {
+  return !isUnderground(x, z) && isDeepWater(groundHeight(x, z));
+}
+
+/** Keeps a position inside the valley; the dungeon lies outside it and is exempt. */
+export function clampToWorld(pos, bound) {
+  if (isUnderground(pos.x, pos.z)) return;
+  pos.x = clamp(pos.x, -bound, bound);
+  pos.z = clamp(pos.z, -bound, bound);
 }
 
 // Box local space: inverse of the mesh's Y rotation.

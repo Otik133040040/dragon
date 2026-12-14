@@ -6,6 +6,7 @@ import { LOCATIONS, PALETTE } from '../config.js';
 import { getCastleHeight } from './terrain.js';
 import * as colliders from './colliders.js';
 import * as events from '../core/events.js';
+import { mergeStatic } from '../core/mergeStatic.js';
 
 const HALF = 32; // half the wall square
 const THICK = 3;
@@ -131,6 +132,7 @@ export function init(scene) {
     child.castShadow = true;
     child.receiveShadow = true;
   });
+  mergeStatic(group, [gate]);
   scene.add(group);
 }
 

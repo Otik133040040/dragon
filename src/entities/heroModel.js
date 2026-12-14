@@ -2,6 +2,7 @@
 // they can swing for the walk cycle and attacks.
 
 import * as THREE from 'three';
+import { mergeStatic } from '../core/mergeStatic.js';
 
 const COLORS = {
   tunic: 0x2f5d9e,
@@ -101,8 +102,7 @@ export function createHeroModel(colors = {}) {
     if (child.isMesh) child.castShadow = true;
   });
 
-  return {
-    root,
-    parts: { legs, arms, torso, head, cape, rightHand, leftArmMount },
-  };
+  const parts = { legs, arms, torso, head, cape, rightHand, leftArmMount };
+  mergeStatic(root, parts);
+  return { root, parts };
 }

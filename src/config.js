@@ -100,6 +100,25 @@ export const ENEMIES = {
   leashRange: 40, // enemies return home when the player is farther than this
   wanderRadius: 8,
   deathTime: 2, // seconds the body stays before disappearing
+  drawDistance: 220, // |dx| + |dz| from the hero; farther enemies are hidden
+};
+
+/** Dungeon interior (Phase 5b): a closed area outside the map, entered through the door. */
+export const DUNGEON = {
+  origin: { x: -700, z: -700 }, // center of the interior, far outside the valley
+  floorY: -40,
+  cell: 3, // size of one map cell in dungeonMap.js
+  wallHeight: 7,
+  interactDistance: 3, // door, exit stairs and chest
+  fadeTime: 0.35, // seconds to fade to black (and back)
+  torchLights: 3, // only the torches nearest the hero get a real light (≤ 4 dynamic lights)
+  torchIntensity: 22,
+  torchRange: 18,
+  chestGold: 100,
+  chestCoins: 5,
+  hemiIntensity: 0.22,
+  envIntensity: 0.05,
+  fog: { color: 0x0b0710, near: 8, far: 60 },
 };
 
 /** Gold coins dropped by enemies */

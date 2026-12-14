@@ -8,7 +8,6 @@ import * as events from '../core/events.js';
 import * as combat from '../systems/combat.js';
 import * as particles from '../systems/particles.js';
 import * as colliders from '../world/colliders.js';
-import { isDeepWater } from '../world/terrain.js';
 import { mulberry32, range } from '../core/random.js';
 import { damp, dampAngle, angleDiff, yawFromDirection } from '../core/math.js';
 import { createTroll, createSkeleton } from './enemyModels.js';
@@ -36,6 +35,11 @@ export function getEnemies() {
   return enemies;
 }
 
+/** Adds enemies with fixed home points (the dungeon skeletons). Call after init(). */
+export function spawnAt(type, points) {
+  for (const point of points) enemies.push(createEnemy(type, point));
+}
+
 function findSpawnPoint(zone, radius, bodyRadius) {
   const point = new THREE.Vector3();
   for (let attempt = 0; attempt < 40; attempt++) {
@@ -43,7 +47,7 @@ function findSpawnPoint(zone, radius, bodyRadius) {
     const distance = Math.sqrt(rng()) * radius;
     point.set(zone.x + Math.cos(angle) * distance, 0, zone.z + Math.sin(angle) * distance);
     point.y = colliders.groundHeight(point.x, point.z);
-    if (isDeepWater(point.y)) continue;
+    if (colliders.isWater(point.x, point.z)) continue;
     colliders.resolve(point, bodyRadius, point.y);
     return point;
   }
@@ -113,7 +117,10 @@ export function update(dt, hero) {
       continue;
     }
     think(enemy, dt, hero, heroTargetable);
-    animate(enemy, dt);
+    // Far-away enemies (beyond the fog) are not drawn or animated.
+    const far = Math.abs(enemy.position.x - hero.position.x) + Math.abs(enemy.position.z - hero.position.z) > ENEMIES.drawDistance;
+    enemy.model.root.visible = !far;
+    if (!far) animate(enemy, dt);
   }
 }
 
@@ -205,31 +212,34 @@ function think(enemy, dt, hero, heroTargetable) {
 function step(enemy, dx, dz) {
   const x = enemy.position.x + dx;
   const z = enemy.position.z + dz;
-  if (!isDeepWater(colliders.groundHeight(x, z))) {
+  if (!colliders.isWater(x, z)) {
     enemy.position.x = x;
     enemy.position.z = z;
   } else if (enemy.mode === 'idle') {
     enemy.wanderTarget.copy(enemy.home);
   }
   const bound = WORLD.bound - 2;
-  enemy.position.x = THREE.MathUtils.clamp(enemy.position.x, -bound, bound);
-  enemy.position.z = THREE.MathUtils.clamp(enemy.position.z, -bound, bound);
+  colliders.clampToWorld(enemy.position, bound);
   colliders.resolve(enemy.position, enemy.radius, enemy.position.y, enemy.height);
 }
 
-/** Pushes the enemy out of the hero and other enemies. */
+function pushApart(enemy, other) {
+  const dx = enemy.position.x - other.position.x;
+  const dz = enemy.position.z - other.position.z;
+  const minimum = enemy.radius + other.radius;
+  const d = Math.hypot(dx, dz);
+  if (d > 0.001 && d < minimum) {
+    enemy.position.x += (dx / d) * (minimum - d);
+    enemy.position.z += (dz / d) * (minimum - d);
+  }
+}
+
+/** Pushes the enemy out of the hero and other enemies (no allocations per frame). */
 function keepApart(enemy, hero) {
-  const others = hero.alive && !hero.mounted ? [hero, ...enemies] : enemies;
-  for (const other of others) {
+  if (hero.alive && !hero.mounted) pushApart(enemy, hero);
+  for (const other of enemies) {
     if (other === enemy || !other.alive) continue;
-    const dx = enemy.position.x - other.position.x;
-    const dz = enemy.position.z - other.position.z;
-    const minimum = enemy.radius + other.radius;
-    const d = Math.hypot(dx, dz);
-    if (d > 0.001 && d < minimum) {
-      enemy.position.x += (dx / d) * (minimum - d);
-      enemy.position.z += (dz / d) * (minimum - d);
-    }
+    pushApart(enemy, other);
   }
 }
 
@@ -238,7 +248,6 @@ function animate(enemy, dt) {
   const { legs, arms } = parts;
   root.rotation.y = enemy.facing;
   root.rotation.x = 0;
-  root.visible = true;
 
   let swing = 0;
   if (enemy.moving) {

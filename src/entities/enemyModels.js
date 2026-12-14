@@ -2,6 +2,7 @@
 // pivots (legs, arms) for the walk and attack animations.
 
 import * as THREE from 'three';
+import { mergeStatic } from '../core/mergeStatic.js';
 
 function pivotAt(x, y, z) {
   const pivot = new THREE.Group();
@@ -141,5 +142,6 @@ function finish(root, parts) {
   root.traverse((child) => {
     if (child.isMesh) child.castShadow = true;
   });
+  mergeStatic(root, [parts.legs, parts.arms]);
   return { root, parts };
 }

@@ -3,7 +3,7 @@
 // so every material that uses fog (built-in or custom) gets it.
 
 import * as THREE from 'three';
-import { VALLEY_FOG } from '../config.js';
+import { VALLEY_FOG, DUNGEON } from '../config.js';
 
 const f = (n) => Number(n).toFixed(4);
 
@@ -52,13 +52,28 @@ THREE.ShaderChunk.fog_fragment = /* glsl */ `
 `;
 
 let fog = null;
+let far = 0;
 
 export function init(scene, viewDistance, color) {
   fog = new THREE.Fog(color, 120, viewDistance * 0.6);
+  far = fog.far;
   scene.fog = fog;
+}
+
+/** View distance from the quality setting. */
+export function setViewDistance(viewDistance) {
+  far = viewDistance * 0.6;
 }
 
 /** @param {object} state `sky` from dayNight.js */
 export function applyTime(state) {
   fog.color.copy(state.colors.fog);
+  fog.near = 120;
+  fog.far = far;
+}
+
+export function applyUnderground() {
+  fog.color.set(DUNGEON.fog.color);
+  fog.near = DUNGEON.fog.near;
+  fog.far = DUNGEON.fog.far;
 }

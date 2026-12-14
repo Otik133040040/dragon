@@ -2,7 +2,7 @@
 // hemisphere light for colored fill. Colors follow the day-night clock.
 
 import * as THREE from 'three';
-import { PALETTE, SUN, MOON, currentQuality } from '../config.js';
+import { PALETTE, SUN, MOON, DUNGEON, currentQuality } from '../config.js';
 import { SUN_DIRECTION } from './sky.js';
 
 let sun = null;
@@ -62,4 +62,25 @@ export function applyTime(state) {
   hemisphere.color.copy(state.colors.hemiSky);
   hemisphere.groundColor.copy(state.colors.hemiGround);
   hemisphere.intensity = state.hemi;
+}
+
+const caveSky = new THREE.Color(0x6a5a8a);
+const caveGround = new THREE.Color(0x1a1420);
+
+/** Inside the dungeon: no sun or moon, only a faint purple fill (torches do the rest). */
+export function applyUnderground() {
+  sun.intensity = 0;
+  hemisphere.color.copy(caveSky);
+  hemisphere.groundColor.copy(caveGround);
+  hemisphere.intensity = DUNGEON.hemiIntensity;
+}
+
+/** Quality toggle: shadows on/off and the shadow map size. */
+export function setShadows(enabled, mapSize) {
+  sun.castShadow = enabled;
+  if (sun.shadow.mapSize.x !== mapSize) {
+    sun.shadow.mapSize.set(mapSize, mapSize);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null; // recreated at the new size on the next render
+  }
 }

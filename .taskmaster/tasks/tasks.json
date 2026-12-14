@@ -661,7 +661,7 @@
         "id": "7",
         "title": "Phase 5b — Dungeon, quality and performance",
         "description": "Dungeon interior with torches and lava, the Low/High quality toggle, and meeting the FPS targets.",
-        "status": "pending",
+        "status": "done",
         "priority": "medium",
         "dependencies": [
           "6"
@@ -673,56 +673,61 @@
             "id": 1,
             "title": "Dungeon interior",
             "description": "A dark dungeon area entered through the Phase 1 door.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Separate area (underground or a separate scene) with a fade transition. Simple wall collision.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T10:43:26.061Z"
           },
           {
             "id": 2,
             "title": "Torches and lava",
             "description": "Flickering torches and glowing lava cracks.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "7.1"
             ],
             "details": "Torch light flicker (only a few nearest point lights active), lava with an animated emissive shader.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T10:43:33.522Z"
           },
           {
             "id": 3,
             "title": "Dungeon skeletons and chest",
             "description": "Several skeletons inside the dungeon and one chest with gold.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "7.1"
             ],
             "details": "The chest opens with E, once only (its state goes into the save).",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T10:43:41.644Z"
           },
           {
             "id": 4,
             "title": "Quality toggle",
             "description": "Low/High in the pause menu.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Controls shadows (mapSize/on-off), grass count, view distance (far/fog), post-processing (SSAO and bloom off on Low) and pixelRatio. The choice is stored in save.settings.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T10:43:51.138Z"
           },
           {
             "id": 5,
             "title": "Profiling and FPS optimization",
             "description": "Measure and fix performance until the targets are met.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "7.2",
               "7.4"
             ],
             "details": "Check renderer.info (draw calls, triangles) in F3. Merge static geometry, make sure instancing is used, avoid per-frame allocations, limit particles.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T10:44:00.575Z"
           }
         ],
-        "updatedAt": "2026-12-14T07:30:00.000Z"
+        "updatedAt": "2026-12-14T10:44:00.575Z"
       },
       {
         "id": "8",
@@ -872,9 +877,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-14T09:57:21.939Z",
+      "lastModified": "2026-12-14T10:44:00.575Z",
       "taskCount": 9,
-      "completedCount": 6,
+      "completedCount": 7,
       "tags": [
         "master"
       ]

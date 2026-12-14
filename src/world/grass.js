@@ -5,7 +5,7 @@
 // getHeight() at load time (no image files). Blades fade out at the patch edge.
 
 import * as THREE from 'three';
-import { GRASS, LOCATIONS, PALETTE, WORLD, currentQuality } from '../config.js';
+import { GRASS, LOCATIONS, PALETTE, QUALITY, WORLD, currentQuality } from '../config.js';
 import { getHeight, distanceToPath, WATER_LEVEL } from './terrain.js';
 import { mulberry32 } from '../core/random.js';
 import { smooth } from '../core/math.js';
@@ -67,26 +67,26 @@ function createBladeGeometry() {
 
 export function init(scene) {
   const quality = currentQuality();
-  const patch = quality.grassPatch;
-  const count = quality.grassCount;
+  // Room for the largest setting; the quality toggle only changes instanceCount and the patch size.
+  const capacity = Math.max(QUALITY.low.grassCount, QUALITY.high.grassCount);
   const geometry = createBladeGeometry();
   const rng = mulberry32(99);
-  const offsets = new Float32Array(count * 4); // x, z, random, random
-  for (let i = 0; i < count; i++) {
-    offsets[i * 4] = rng() * patch;
-    offsets[i * 4 + 1] = rng() * patch;
+  const offsets = new Float32Array(capacity * 4); // x, z (0..1 of the patch), random, random
+  for (let i = 0; i < capacity; i++) {
+    offsets[i * 4] = rng();
+    offsets[i * 4 + 1] = rng();
     offsets[i * 4 + 2] = rng();
     offsets[i * 4 + 3] = rng();
   }
   geometry.setAttribute('aOffset', new THREE.InstancedBufferAttribute(offsets, 4));
-  geometry.instanceCount = count;
+  geometry.instanceCount = quality.grassCount;
 
   uniforms = {
     uGround: { value: createGroundTexture() },
     uCenter: { value: new THREE.Vector2() },
     uPlayer: { value: new THREE.Vector3() },
     uTime: { value: 0 },
-    uPatch: { value: patch },
+    uPatch: { value: quality.grassPatch },
     uVisible: { value: 1 },
   };
 
@@ -110,7 +110,7 @@ export function init(scene) {
       `)
       .replace('#include <begin_vertex>', /* glsl */ `
         // World spot of this blade: its offset wrapped into the patch around uCenter.
-        vec2 local = mod(aOffset.xy - uCenter + uPatch * 0.5, uPatch) - uPatch * 0.5;
+        vec2 local = mod(aOffset.xy * uPatch - uCenter + uPatch * 0.5, uPatch) - uPatch * 0.5;
         vec2 world = uCenter + local;
         vec2 ground = texture2D(uGround, (world + ${WORLD.bound.toFixed(1)}) / ${WORLD.size.toFixed(1)}).rg;
         float edge = 1.0 - smoothstep(uPatch * 0.36, uPatch * 0.5, max(abs(local.x), abs(local.y)));
@@ -156,6 +156,13 @@ export function init(scene) {
 function colorGlsl(hex) {
   const c = new THREE.Color(hex); // linear values, like the material colors
   return `${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)}`;
+}
+
+/** Quality toggle: blade count, patch size and shadows. */
+export function setQuality(count, patch, shadows) {
+  mesh.geometry.instanceCount = count;
+  uniforms.uPatch.value = patch;
+  mesh.receiveShadow = shadows;
 }
 
 export function getMesh() {

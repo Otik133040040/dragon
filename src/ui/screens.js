@@ -4,6 +4,8 @@
 import { STATES, getState, setState, onStateChange, onEnter, hasPlayerControl } from '../core/state.js';
 import * as input from '../core/input.js';
 import * as events from '../core/events.js';
+import * as quality from '../core/quality.js';
+import * as save from '../core/save.js';
 
 // The state to return to after a pause (on foot or riding the dragon).
 let resumeState = STATES.PLAYING;
@@ -21,8 +23,18 @@ const clickToPlay = createScreen(`
 const paused = createScreen(`
   <h1>Jeda</h1>
   <p class="prompt">Klik untuk lanjut</p>
+  <div class="quality-toggle">
+    <span>Kualitas grafis</span>
+    <button type="button" data-quality="high">Tinggi</button>
+    <button type="button" data-quality="low">Rendah</button>
+  </div>
   <p class="error"></p>
 `);
+const qualityButtons = paused.querySelectorAll('[data-quality]');
+
+function renderQuality() {
+  for (const button of qualityButtons) button.classList.toggle('active', button.dataset.quality === quality.get());
+}
 
 const gameOver = createScreen(`
   <h1>Kamu gugur</h1>
@@ -44,6 +56,16 @@ let respawnSent = false;
 export function init() {
   clickToPlay.addEventListener('click', () => startPlaying(clickToPlay));
   paused.addEventListener('click', () => startPlaying(paused));
+  // Quality buttons apply at once and do not resume the game.
+  for (const button of qualityButtons) {
+    button.addEventListener('click', (event) => {
+      event.stopPropagation();
+      quality.set(button.dataset.quality);
+      save.save();
+      renderQuality();
+    });
+  }
+  onEnter(STATES.PAUSED, renderQuality);
   gameOver.addEventListener('click', () => {
     respawn();
     startPlaying(gameOver);

@@ -8,20 +8,22 @@ import * as input from './core/input.js';
 import * as cameraRig from './core/camera.js';
 import * as debug from './core/debug.js';
 import * as postfx from './core/postfx.js';
+import * as quality from './core/quality.js';
 import * as screens from './ui/screens.js';
 import { buildWorld, updateView as updateWorldView, getEffectExclusions } from './world/world.js';
 import * as game from './game.js';
 
 // ---------- Renderer ----------
 
-const quality = currentQuality();
+const startQuality = currentQuality();
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.maxPixelRatio));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, startQuality.maxPixelRatio));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = quality.shadows;
+renderer.shadowMap.enabled = startQuality.shadows;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
+renderer.info.autoReset = false; // F3 shows totals for the whole frame (all post-processing passes)
 document.getElementById('game').appendChild(renderer.domElement);
 
 // ---------- World and game ----------
@@ -29,8 +31,10 @@ document.getElementById('game').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 buildWorld(scene, renderer);
 game.init(scene);
-postfx.init(renderer, scene, cameraRig.camera, quality);
+postfx.init(renderer, scene, cameraRig.camera, startQuality);
 postfx.hideFromAo(...getEffectExclusions(scene));
+quality.init(renderer, scene);
+quality.apply(); // the saved setting (loaded in game.init) may differ from the start
 
 input.init(renderer.domElement);
 screens.init();
@@ -61,7 +65,10 @@ if (import.meta.env.DEV) {
     import('./core/save.js'),
     import('./world/dayNight.js'),
     import('./world/grass.js'),
-  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks, quests, npc, save, dayNight, grass]) => {
+    import('./dungeonGame.js'),
+    import('./world/dungeonInterior.js'),
+    import('./core/quality.js'),
+  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks, quests, npc, save, dayNight, grass, dungeonGame, dungeonInterior, qualityModule]) => {
     window.__dr = {
       THREE,
       scene,
@@ -95,6 +102,16 @@ if (import.meta.env.DEV) {
       save,
       dayNight,
       grass: grass.getMesh(),
+      dungeonGame,
+      dungeonInterior,
+      quality: qualityModule,
+      postfx,
+      /** Renders one frame now and returns its draw calls and triangles (with post-processing). */
+      measure() {
+        renderer.info.reset();
+        postfx.render();
+        return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+      },
       groundHeight: colliders.groundHeight,
       blocksPoint: colliders.blocksPoint,
     };
@@ -107,6 +124,7 @@ const timer = new THREE.Timer();
 timer.connect(document); // pauses the timer while the tab is hidden
 
 function frame(timestamp) {
+  renderer.info.reset();
   timer.update(timestamp);
   const rawDt = timer.getDelta();
   const dt = Math.min(rawDt, LOOP.maxDt);

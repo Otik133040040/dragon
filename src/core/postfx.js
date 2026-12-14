@@ -74,6 +74,7 @@ export function setQuality({ postprocessing, bloom, ao }) {
 }
 
 export function setSize(width, height) {
+  composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(width, height);
 }
 

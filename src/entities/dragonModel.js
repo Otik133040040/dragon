@@ -3,6 +3,7 @@
 // segments that trail behind the body. Faces -Z.
 
 import * as THREE from 'three';
+import { mergeStatic } from '../core/mergeStatic.js';
 import { PALETTE, DRAGON } from '../config.js';
 
 const COLORS = { belly: 0xe2a35c, horn: 0xeadcc0, membrane: 0x8a2420, eye: 0xffd34a };
@@ -157,6 +158,7 @@ export function createDragonModel() {
     }
   });
 
+  mergeStatic(root, [body, head, mouth, wings, legs, saddle, tailAnchor]);
   return { root, body, head, mouth, wings, legs, saddle, tailAnchor, materials };
 }
 

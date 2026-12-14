@@ -7,6 +7,7 @@ import { mulberry32, range } from '../core/random.js';
 import { yawFromDirection } from '../core/math.js';
 import { getVillageHeight } from './terrain.js';
 import * as colliders from './colliders.js';
+import { mergeStatic } from '../core/mergeStatic.js';
 
 const HOUSE_COUNT = 7;
 const WALL_COLORS = [0xe8d6b5, 0xd9c09a, 0xefe2c8, 0xcfb08a];
@@ -110,6 +111,7 @@ export function init(scene) {
     const yaw = yawFromDirection(village.x - x, village.z - z);
 
     const house = createHouse(rng, materials);
+    mergeStatic(house.group);
     house.group.position.set(x, groundY, z);
     house.group.rotation.y = yaw;
     scene.add(house.group);

@@ -19,6 +19,8 @@ import * as particles from './systems/particles.js';
 import { applyDeathPenalty } from './systems/gold.js';
 import * as hud from './ui/hud.js';
 import * as progress from './progress.js';
+import * as dungeonGame from './dungeonGame.js';
+import * as fade from './ui/fade.js';
 import { updateWorld } from './world/world.js';
 import { isInsideCastle } from './world/castle.js';
 import * as prompt from './ui/prompt.js';
@@ -42,6 +44,7 @@ export function init(scene) {
   enemyModule.init(scene);
   bossModule.init(scene);
   particles.init(scene);
+  dungeonGame.init({ hero, placeHero: heroModule.placeAt });
   progress.init(scene, {
     hero,
     boss: bossModule.boss,
@@ -80,7 +83,7 @@ export function update(dt) {
   const onFoot = state === STATES.PLAYING;
   const riding = state === STATES.RIDING;
 
-  const controls = onFoot && hero.alive;
+  const controls = onFoot && hero.alive && !fade.isActive();
   heroCombat.update(dt, { controls, cameraYaw: cameraRig.getYaw() });
   heroModule.update(dt, { controls, cameraYaw: cameraRig.getYaw() });
   heroCombat.animate(dt);
@@ -102,6 +105,7 @@ export function update(dt) {
   loot.update(dt, hero.position, onFoot && hero.alive);
   particles.update(dt);
   progress.update(dt);
+  dungeonGame.update(dt);
   updateTimers(dt);
   updateWorld(dt, elapsed, {
     heroPosition: hero.position,
@@ -130,6 +134,10 @@ function handleDragonInteraction() {
   }
 
   if (input.wasPressed('KeyR')) {
+    if (dungeonGame.isInside()) {
+      notify('Naga tidak bisa datang ke dalam dungeon', { type: 'warning' });
+      return;
+    }
     if (isInsideCastle(hero.position.x, hero.position.z)) {
       notify('Naga tidak bisa datang ke dalam kastil', { type: 'warning' });
       return;

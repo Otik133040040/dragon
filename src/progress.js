@@ -11,6 +11,8 @@ import * as quests from './systems/quests.js';
 import { getGold, setGold } from './systems/gold.js';
 import { isDeepWater } from './world/terrain.js';
 import * as colliders from './world/colliders.js';
+import * as dungeonInterior from './world/dungeonInterior.js';
+import * as dungeonGame from './dungeonGame.js';
 import * as dialogue from './ui/dialogue.js';
 import * as tracker from './ui/tracker.js';
 import * as questlog from './ui/questlog.js';
@@ -46,18 +48,20 @@ export function init(scene, game) {
 
 function collect() {
   const alive = hero.alive;
-  const spawn = LOCATIONS.spawn;
+  // Dead: back at the well. Inside the dungeon: just outside its door.
+  const spot = !alive ? { x: LOCATIONS.spawn.x, z: LOCATIONS.spawn.z - 5 } : dungeonGame.isInside() ? dungeonGame.outsidePosition() : hero.position;
   return {
     version: SAVE.version,
     player: {
-      x: alive ? hero.position.x : spawn.x,
-      y: alive ? hero.position.y : colliders.groundHeight(spawn.x, spawn.z - 5),
-      z: alive ? hero.position.z : spawn.z - 5,
+      x: spot.x,
+      y: colliders.groundHeight(spot.x, spot.z),
+      z: spot.z,
       hp: alive ? Math.round(hero.hp) : HERO.maxHp,
       gold: getGold(),
     },
     quests: quests.serialize(),
     bossDefeated: boss.defeated,
+    dungeonChestOpened: dungeonInterior.isChestOpen(),
     settings: { quality: QUALITY.current, mouseSensitivity: SETTINGS.mouseSensitivity, volume: SETTINGS.volume },
   };
 }
@@ -71,8 +75,9 @@ function apply(data) {
   tracker.renderGold();
   quests.restore(data.quests);
   if (data.bossDefeated) setBossDefeated();
+  if (data.dungeonChestOpened === true) dungeonInterior.openChest(true);
   if (settings) {
-    if (settings.quality in QUALITY && settings.quality !== 'current') QUALITY.current = settings.quality;
+    if (settings.quality === 'low' || settings.quality === 'high') QUALITY.current = settings.quality;
     if (Number.isFinite(settings.mouseSensitivity)) SETTINGS.mouseSensitivity = settings.mouseSensitivity;
     if (Number.isFinite(settings.volume)) SETTINGS.volume = settings.volume;
   }
