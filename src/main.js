@@ -7,8 +7,9 @@ import * as state from './core/state.js';
 import * as input from './core/input.js';
 import * as cameraRig from './core/camera.js';
 import * as debug from './core/debug.js';
+import * as postfx from './core/postfx.js';
 import * as screens from './ui/screens.js';
-import { buildWorld, updateView as updateWorldView } from './world/world.js';
+import { buildWorld, updateView as updateWorldView, getEffectExclusions } from './world/world.js';
 import * as game from './game.js';
 
 // ---------- Renderer ----------
@@ -28,6 +29,8 @@ document.getElementById('game').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 buildWorld(scene, renderer);
 game.init(scene);
+postfx.init(renderer, scene, cameraRig.camera, quality);
+postfx.hideFromAo(...getEffectExclusions(scene));
 
 input.init(renderer.domElement);
 screens.init();
@@ -36,6 +39,7 @@ debug.init();
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   cameraRig.resize(window.innerWidth, window.innerHeight);
+  postfx.setSize(window.innerWidth, window.innerHeight);
 });
 
 // Dev-only handle for poking at the game from the browser console.
@@ -55,7 +59,9 @@ if (import.meta.env.DEV) {
     import('./systems/quests.js'),
     import('./entities/npc.js'),
     import('./core/save.js'),
-  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks, quests, npc, save]) => {
+    import('./world/dayNight.js'),
+    import('./world/grass.js'),
+  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks, quests, npc, save, dayNight, grass]) => {
     window.__dr = {
       THREE,
       scene,
@@ -87,6 +93,8 @@ if (import.meta.env.DEV) {
       quests,
       npcs: npc.getNpcs(),
       save,
+      dayNight,
+      grass: grass.getMesh(),
       groundHeight: colliders.groundHeight,
       blocksPoint: colliders.blocksPoint,
     };
@@ -107,7 +115,7 @@ function frame(timestamp) {
   game.updateView(dt);
   updateWorldView(cameraRig.camera);
 
-  renderer.render(scene, cameraRig.camera);
+  postfx.render();
   debug.update(rawDt, { state: state.getState(), position: game.getHero().position, renderer });
   input.endFrame();
 }

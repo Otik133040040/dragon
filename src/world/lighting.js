@@ -1,16 +1,19 @@
-// Golden-hour lighting: a warm sun with soft shadows that follow the player,
-// and a hemisphere light for colored fill.
+// Sun (or moon at night) with soft shadows that follow the player, and a
+// hemisphere light for colored fill. Colors follow the day-night clock.
 
 import * as THREE from 'three';
-import { PALETTE, SUN, currentQuality } from '../config.js';
+import { PALETTE, SUN, MOON, currentQuality } from '../config.js';
 import { SUN_DIRECTION } from './sky.js';
 
 let sun = null;
+let hemisphere = null;
+const lightDirection = SUN_DIRECTION.clone();
+const moonColor = new THREE.Color(MOON.color);
 
 export function init(scene) {
   const quality = currentQuality();
 
-  const hemisphere = new THREE.HemisphereLight(PALETTE.hemisphereSky, PALETTE.hemisphereGround, SUN.hemisphereIntensity);
+  hemisphere = new THREE.HemisphereLight(PALETTE.hemisphereSky, PALETTE.hemisphereGround, SUN.hemisphereIntensity);
   scene.add(hemisphere);
 
   sun = new THREE.DirectionalLight(PALETTE.sun, SUN.intensity);
@@ -35,5 +38,28 @@ export function follow(position) {
   const x = Math.round(position.x / texel) * texel;
   const z = Math.round(position.z / texel) * texel;
   sun.target.position.set(x, position.y, z);
-  sun.position.set(x, position.y, z).addScaledVector(SUN_DIRECTION, 200);
+  sun.position.set(x, position.y, z).addScaledVector(lightDirection, 200);
+}
+
+/**
+ * Sets light colors and the light direction from the clock. Near the horizon
+ * both sun and moon are dim, so switching between them is not visible.
+ * @param {object} state `sky` from dayNight.js
+ */
+export function applyTime(state) {
+  const moonUp = state.elevation < -0.03;
+  lightDirection.copy(moonUp ? state.moonDirection : SUN_DIRECTION);
+  // Keep shadows from stretching to infinity at the horizon.
+  if (lightDirection.y < 0.08) lightDirection.y = 0.08;
+  lightDirection.normalize();
+  if (moonUp) {
+    sun.color.copy(moonColor);
+    sun.intensity = MOON.intensity * state.night;
+  } else {
+    sun.color.copy(state.colors.sunGlow);
+    sun.intensity = SUN.intensity * state.daylight;
+  }
+  hemisphere.color.copy(state.colors.hemiSky);
+  hemisphere.groundColor.copy(state.colors.hemiGround);
+  hemisphere.intensity = state.hemi;
 }

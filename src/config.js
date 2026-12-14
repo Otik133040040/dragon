@@ -157,9 +157,56 @@ export const CAMERA = {
   mouseSensitivity: 0.0022,
 };
 
-/** Day-night cycle (Phase 5a) */
+/** Day-night cycle (Phase 5a). Phase 0..1: 0 = sunrise, dayFraction = sunset. */
 export const TIME = {
-  dayLengthSeconds: 600,
+  dayLengthSeconds: 600, // one full day and night
+  dayFraction: 0.65, // share of the cycle with the sun above the horizon
+  startPhase: 0.56, // the game starts in the late afternoon, near golden hour
+  speed: 1, // dev: speed up the clock in lil-gui
+  environmentRefresh: 2, // seconds between sky environment-map updates
+};
+
+/**
+ * Sky and light colors by sun height (sun direction y). Values in between are blended.
+ * The 0.3 key is the golden-hour look from PRD 1.1.
+ */
+export const SKY_KEYS = [
+  { e: -0.3, top: 0x070b20, horizon: 0x1c2550, bottom: 0x0d1124, fog: 0x1d2645, hemiSky: 0x6a7ec0, hemiGround: 0x24342c, hemi: 0.8, env: 0.35, sunGlow: 0x000000 },
+  { e: -0.06, top: 0x272a5c, horizon: 0xb8676a, bottom: 0x4a3446, fog: 0x7a5a6e, hemiSky: 0x9a88b0, hemiGround: 0x2e3a2c, hemi: 0.55, env: 0.4, sunGlow: 0xff7a50 },
+  { e: 0.12, top: 0x4c4c8e, horizon: 0xf29a62, bottom: 0xc07e64, fog: 0xe39d7c, hemiSky: 0xffbf96, hemiGround: 0x4a6638, hemi: 0.85, env: 0.8, sunGlow: 0xffb070 },
+  { e: 0.3, top: 0x5a5596, horizon: 0xf4a46e, bottom: 0xc98a6a, fog: 0xe9a985, hemiSky: 0xffc9a0, hemiGround: 0x4d6b3c, hemi: 0.9, env: 0.85, sunGlow: 0xffd2a1 },
+  { e: 0.7, top: 0x3d78c8, horizon: 0xbfd6ea, bottom: 0xa6b8bc, fog: 0xbcd0de, hemiSky: 0xd6e6ff, hemiGround: 0x5a7a42, hemi: 1.0, env: 0.95, sunGlow: 0xfff0dc },
+];
+
+/** Moonlight at night (the full moon is opposite the sun). */
+export const MOON = {
+  color: 0xa8bcff,
+  intensity: 0.9,
+};
+
+/** Thin fog that collects low in the valleys (on top of distance fog). */
+export const VALLEY_FOG = {
+  strength: 0.35, // maximum extra fog
+  baseHeight: 1.5, // fog is densest below this height
+  falloff: 6, // fog fades over this many units above the base
+  startDistance: 25, // no valley fog right around the camera
+  fullDistance: 160,
+};
+
+/** Wind-blown grass around the player (Phase 5a). */
+export const GRASS = {
+  bladeHeight: 0.45,
+  bladeWidth: 0.13,
+  windStrength: 0.35,
+  windSpeed: 1.6,
+  pushRadius: 1.2, // blades bend away from the hero
+  hideAltitude: { from: 35, to: 70 }, // grass fades out as the camera climbs
+};
+
+/** Post-processing (Phase 5a; the quality toggle in Phase 5b turns it off on Low). */
+export const POSTFX = {
+  bloom: { strength: 0.32, radius: 0.55, threshold: 1.1 },
+  ao: { radius: 1.2, scale: 1, samples: 12, blendIntensity: 0.85 },
 };
 
 /** Visual style (PRD 1.1): sunset palette */
@@ -198,8 +245,8 @@ export const SUN = {
 /** Graphics quality presets (Phase 5b toggle) */
 export const QUALITY = {
   current: 'high',
-  low: { maxPixelRatio: 1, shadows: false, shadowMapSize: 1024, viewDistance: 500, postprocessing: false },
-  high: { maxPixelRatio: 2, shadows: true, shadowMapSize: 2048, viewDistance: 1200, postprocessing: true },
+  low: { maxPixelRatio: 1, shadows: false, shadowMapSize: 1024, viewDistance: 500, postprocessing: false, bloom: false, ao: false, grassCount: 18000, grassPatch: 70 },
+  high: { maxPixelRatio: 2, shadows: true, shadowMapSize: 2048, viewDistance: 1200, postprocessing: true, bloom: true, ao: true, grassCount: 70000, grassPatch: 110 },
 };
 
 export function currentQuality() {

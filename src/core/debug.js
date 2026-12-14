@@ -4,6 +4,7 @@
 
 import * as config from '../config.js';
 import * as input from './input.js';
+import * as dayNight from '../world/dayNight.js';
 
 const panel = document.getElementById('debug');
 let gui = null;
@@ -26,6 +27,11 @@ export async function init() {
   addFolder('Skeleton', config.ENEMIES.skeleton, ['hp', 'damage', 'speed', 'aggroRange']);
   addFolder('Boss', config.BOSS, ['hp', 'telegraphTime']);
   addFolder('Camera', config.CAMERA, ['distance', 'mouseSensitivity']);
+  const time = gui.addFolder('Time of day');
+  time.add(config.TIME, 'dayLengthSeconds', 30, 1200, 10);
+  time.add(config.TIME, 'speed', 0, 50, 0.5);
+  time.add(dayNight.sky, 'phase', 0, 0.999, 0.001).name('phase (0 = sunrise)').listen().onChange(dayNight.setPhase);
+  time.close();
   gui.hide();
 }
 
@@ -58,6 +64,7 @@ export function update(dt, info) {
   panel.textContent =
     `FPS        ${fps}\n` +
     `State      ${state}\n` +
+    `Time       ${dayNight.clockText()}\n` +
     `Position   ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}\n` +
     `Draw calls ${render.calls}\n` +
     `Triangles  ${render.triangles}`;

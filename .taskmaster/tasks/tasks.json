@@ -590,7 +590,7 @@
         "id": "6",
         "title": "Phase 5a — World visuals",
         "description": "Sky, day-night cycle, sunset, fog, wind-blown grass, and bloom.",
-        "status": "pending",
+        "status": "done",
         "priority": "medium",
         "dependencies": [
           "5"
@@ -602,55 +602,60 @@
             "id": 1,
             "title": "Sky and day-night cycle",
             "description": "sky.js: sky gradient, sun, stars and full moon.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Sky shader with no textures. The sun position drives the directional light and ambient color. Day length from config.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:57:21.602Z"
           },
           {
             "id": 2,
             "title": "Sunset and fog",
             "description": "Long shadows in the evening and thin fog in the valley.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "6.1"
             ],
             "details": "Height/distance-based fog (FogExp2 or a shader chunk) whose color follows the time of day.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:57:21.679Z"
           },
           {
             "id": 3,
             "title": "Wind-blown grass",
             "description": "Grass with a shader and instancing.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Instanced blades with wind displacement in the vertex shader. Only around the player (moving chunks) for performance. Count comes from the quality config.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:57:21.807Z"
           },
           {
             "id": 4,
             "title": "Light bloom",
             "description": "Light post-processing bloom or god rays.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "6.1"
             ],
             "details": "EffectComposer with bloom from three/addons. Can be disabled (used by the quality toggle in Phase 5b).",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:57:21.893Z"
           },
           {
             "id": 5,
             "title": "Ambient occlusion",
             "description": "Light SSAO/GTAO so corners, gaps and object bases blend into the ground.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "6.4"
             ],
             "details": "GTAOPass or SSAOPass from three/addons in the existing composer, tuned to stay cheap. Disabled on Low quality (Phase 5b).",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:57:21.938Z"
           }
         ],
-        "updatedAt": "2026-12-14T08:00:00.000Z"
+        "updatedAt": "2026-12-14T09:57:21.938Z"
       },
       {
         "id": "7",
@@ -867,9 +872,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-14T09:01:00.602Z",
+      "lastModified": "2026-12-14T09:57:21.939Z",
       "taskCount": 9,
-      "completedCount": 5,
+      "completedCount": 6,
       "tags": [
         "master"
       ]

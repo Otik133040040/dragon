@@ -19,6 +19,7 @@ export function init(scene) {
         uSunColor: { value: new THREE.Color(PALETTE.sun) },
         uDeep: { value: new THREE.Color(PALETTE.waterDeep) },
         uSky: { value: new THREE.Color(PALETTE.waterSky) },
+        uLight: { value: new THREE.Color(1, 1, 1) },
       },
     ]),
     vertexShader: /* glsl */ `
@@ -39,6 +40,7 @@ export function init(scene) {
       uniform vec3 uSunColor;
       uniform vec3 uDeep;
       uniform vec3 uSky;
+      uniform vec3 uLight;
       varying vec3 vWorld;
 
       // Gradient of a sum of directional sine waves.
@@ -63,7 +65,7 @@ export function init(scene) {
         float fresnel = pow(1.0 - max(dot(n, viewDir), 0.0), 4.0);
         // Ripple shading keeps the surface from looking flat.
         float ripple = dot(g, vec2(0.7, 0.7)) * 2.5;
-        vec3 color = mix(uDeep, uSky, clamp(fresnel * 0.45, 0.0, 0.45)) + ripple * 0.04;
+        vec3 color = (mix(uDeep, uSky, clamp(fresnel * 0.45, 0.0, 0.45)) + ripple * 0.04) * uLight;
 
         vec3 halfDir = normalize(uSunDir + viewDir);
         float spec = pow(max(dot(n, halfDir), 0.0), 160.0);
@@ -78,7 +80,7 @@ export function init(scene) {
     transparent: true,
     fog: true,
   });
-  material.uniforms.uSunDir.value.copy(SUN_DIRECTION);
+  material.uniforms.uSunDir.value = SUN_DIRECTION; // shared: follows the clock
 
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(WORLD.size, WORLD.size), material);
   mesh.rotation.x = -Math.PI / 2;
@@ -87,6 +89,14 @@ export function init(scene) {
   scene.add(mesh);
 }
 
-export function update(elapsed) {
+const night = new THREE.Color(0.22, 0.27, 0.42);
+const white = new THREE.Color(1, 1, 1);
+
+/** @param {number} elapsed @param {object} state `sky` from dayNight.js */
+export function update(elapsed, state) {
   material.uniforms.uTime.value = elapsed;
+  // Darker, bluer water at night; the moon replaces the sun highlight.
+  material.uniforms.uLight.value.lerpColors(white, night, state.night);
+  material.uniforms.uSunDir.value = state.elevation > -0.03 ? SUN_DIRECTION : state.moonDirection;
+  material.uniforms.uSunColor.value.copy(state.colors.sunGlow).lerp(night, state.night);
 }
