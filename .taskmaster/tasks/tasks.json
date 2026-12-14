@@ -483,7 +483,7 @@
         "id": "5",
         "title": "Phase 4 — Quests and HUD",
         "description": "Village NPCs, dialogue, 5 event-driven quests, the quest log, the full HUD, and saving to localStorage.",
-        "status": "pending",
+        "status": "done",
         "priority": "high",
         "dependencies": [
           "4"
@@ -495,88 +495,96 @@
             "id": 1,
             "title": "Village NPCs",
             "description": "5 NPCs with floating names above their heads.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Primitive models with different clothing colors. One of them is the bridge guard at LOCATIONS.bridge. Names use sprites or HTML labels that always face the camera.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:01:00.381Z"
           },
           {
             "id": 2,
             "title": "Dialogue",
             "description": "dialogue.js: dialogue box opened with E and the DIALOG state.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "5.1"
             ],
             "details": "Cursor is free during dialogue and hero input stops. Emits npcTalked { npcId }. Simple choices: accept quest / close.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:01:00.429Z"
           },
           {
             "id": 3,
             "title": "Quest system",
             "description": "quests.js: quest array, event listeners, rewards and notifications.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "5.2"
             ],
             "details": "The 5 quests from PRD section 9 Phase 4, each with id, giver, trigger event, target and gold reward. Emits questCompleted and goldChanged. On-screen notification on progress and completion.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:01:00.469Z"
           },
           {
             "id": 4,
             "title": "Quest log (J)",
             "description": "questlog.js: active quests, progress and completed quests.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "5.3"
             ],
             "details": "Panel toggled with J; does not pause the game.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:01:00.494Z"
           },
           {
             "id": 5,
             "title": "Compass and gold",
             "description": "Compass at the top of the screen and the gold counter.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "5.3"
             ],
             "details": "The compass shows cardinal directions and a marker for the active quest.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:01:00.519Z"
           },
           {
             "id": 6,
             "title": "Minimap",
             "description": "minimap.js: round minimap at the bottom right, M to enlarge.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Drawn on a 2D canvas: main locations, player position and facing, nearby enemies. Redrawn at a low rate to stay cheap.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:01:00.553Z"
           },
           {
             "id": 7,
             "title": "Save and load",
             "description": "save.js: versioned schema, autosave, and load on page open.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "5.3"
             ],
             "details": "Key dragonRealm.save. Autosave on quest completion, every 30 s, and on pause. Validate version and structure; on failure, ignore and start fresh.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:01:00.570Z"
           },
           {
             "id": 8,
             "title": "Quest tracker",
             "description": "Quest tracker at the top left of the HUD showing the active quest and its progress.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "5.3"
             ],
             "details": "Dark semi-transparent panel with rounded corners (PRD section 1.1). Updates on quest events only.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T09:01:00.601Z"
           }
         ],
-        "updatedAt": "2026-12-14T08:00:00.000Z"
+        "updatedAt": "2026-12-14T09:01:00.601Z"
       },
       {
         "id": "6",
@@ -859,9 +867,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-14T08:49:06.487Z",
+      "lastModified": "2026-12-14T09:01:00.602Z",
       "taskCount": 9,
-      "completedCount": 4,
+      "completedCount": 5,
       "tags": [
         "master"
       ]

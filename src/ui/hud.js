@@ -1,5 +1,5 @@
 // HUD: health and stamina (bottom left), the boss bar (top), and a red
-// vignette when the hero is hurt. Gold, compass and quest tracker: Phase 4.
+// vignette when the hero is hurt. Gold and the quest tracker: tracker.js; compass.js; minimap.js.
 
 const hud = document.getElementById('hud');
 

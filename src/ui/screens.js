@@ -14,7 +14,7 @@ const clickToPlay = createScreen(`
   <h1>Dragon Realm</h1>
   <p class="subtitle">Lembah Azura menanti</p>
   <p class="prompt">Klik untuk main</p>
-  <p class="hint">WASD bergerak · Klik kiri pedang · Klik kanan block · Q roll · F naga · R panggil naga · Esc pause</p>
+  <p class="hint">WASD bergerak · Klik kiri pedang · Klik kanan block · Q roll · E bicara · F naga · R panggil naga<br>J catatan quest · M peta · Esc pause</p>
   <p class="error"></p>
 `);
 

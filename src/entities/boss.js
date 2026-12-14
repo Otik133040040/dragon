@@ -79,6 +79,17 @@ export function reset() {
   setGlow(0);
 }
 
+/** Restores a defeated boss from a save: a pile of rubble, gate open. */
+export function setDefeated() {
+  attacks.clear();
+  Object.assign(boss, { defeated: true, alive: false, hp: 0, fighting: false });
+  setGateClosed(false);
+  model.root.rotation.x = -1.3;
+  model.root.position.y -= 0.8;
+  model.materials.glow.emissiveIntensity = 0;
+  boss.deadTime = 10;
+}
+
 function telegraphTime() {
   return boss.phase === 2 ? BOSS.phase2.telegraphTime : BOSS.telegraphTime;
 }

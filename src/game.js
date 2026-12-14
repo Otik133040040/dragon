@@ -18,6 +18,7 @@ import * as loot from './entities/loot.js';
 import * as particles from './systems/particles.js';
 import { applyDeathPenalty } from './systems/gold.js';
 import * as hud from './ui/hud.js';
+import * as progress from './progress.js';
 import { updateWorld } from './world/world.js';
 import { isInsideCastle } from './world/castle.js';
 import * as prompt from './ui/prompt.js';
@@ -41,6 +42,12 @@ export function init(scene) {
   enemyModule.init(scene);
   bossModule.init(scene);
   particles.init(scene);
+  progress.init(scene, {
+    hero,
+    boss: bossModule.boss,
+    placeHero: (x, z) => heroModule.placeAt(x, z, 0),
+    setBossDefeated: bossModule.setDefeated,
+  });
 
   events.on(events.EVENTS.PLAYER_DIED, () => {
     gameOverTimer = HERO.deathDelay;
@@ -94,6 +101,7 @@ export function update(dt) {
   bossModule.update(dt, hero);
   loot.update(dt, hero.position, onFoot && hero.alive);
   particles.update(dt);
+  progress.update(dt);
   updateTimers(dt);
   updateWorld(dt, elapsed, {
     heroPosition: hero.position,
@@ -159,8 +167,9 @@ export function updateView(dt) {
     heroTarget.y += 1.5;
     cameraRig.update(dt, { target: heroTarget, distance: CAMERA.distance, useMouse: hasPlayerControl() });
   }
-  prompt.flush();
   const state = getState();
+  progress.updateView(dt, { cameraYaw: cameraRig.getYaw(), dragon, enemies: enemyModule.getEnemies() });
+  prompt.flush();
   hud.update({
     hero,
     boss: bossModule.boss,

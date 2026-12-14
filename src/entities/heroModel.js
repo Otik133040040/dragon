@@ -23,16 +23,18 @@ function limb(radius, length, mat) {
   return mesh;
 }
 
-export function createHeroModel() {
+/** @param {Partial<typeof COLORS>} [colors] overrides, used for the NPC villagers */
+export function createHeroModel(colors = {}) {
+  const c = { ...COLORS, ...colors };
   const root = new THREE.Group();
   const m = {
-    tunic: material(COLORS.tunic),
-    trim: material(COLORS.trim, 0.5),
-    pants: material(COLORS.pants),
-    boots: material(COLORS.boots),
-    skin: material(COLORS.skin, 0.7),
-    hair: material(COLORS.hair),
-    cape: new THREE.MeshStandardMaterial({ color: COLORS.cape, roughness: 0.85, side: THREE.DoubleSide }),
+    tunic: material(c.tunic),
+    trim: material(c.trim, 0.5),
+    pants: material(c.pants),
+    boots: material(c.boots),
+    skin: material(c.skin, 0.7),
+    hair: material(c.hair),
+    cape: new THREE.MeshStandardMaterial({ color: c.cape, roughness: 0.85, side: THREE.DoubleSide }),
   };
 
   // Legs

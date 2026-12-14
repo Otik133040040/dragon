@@ -160,9 +160,8 @@ body {
 
 /* ---------- HUD ---------- */
 
-#hud.hidden .vitals,
-#hud.hidden .boss-bar {
-  display: none;
+#hud.hidden > :not(.notifications) {
+  display: none !important;
 }
 
 .vitals {
@@ -263,6 +262,285 @@ body {
 
 .screen.victory h1 {
   color: #ffe08a;
+}
+
+/* ---------- Quest HUD (Phase 4) ---------- */
+
+.panel,
+.quest-tracker,
+.gold,
+.quest-log,
+.dialogue {
+  background: rgba(20, 14, 28, 0.72);
+  border: 1px solid rgba(255, 207, 138, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+
+.quest-tracker {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 290px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.quest-tracker .heading {
+  margin-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ffcf8a;
+}
+
+.quest-tracker .empty {
+  opacity: 0.75;
+}
+
+.quest-tracker .quest + .quest {
+  margin-top: 8px;
+}
+
+.quest-tracker .quest:not(.tracked) {
+  opacity: 0.7;
+}
+
+.quest-tracker .name {
+  font-weight: 600;
+}
+
+.quest-tracker .tracked .name::before {
+  content: '◆ ';
+  color: #ffd34a;
+}
+
+.quest-tracker .detail {
+  margin: 2px 0 4px;
+  opacity: 0.85;
+}
+
+.quest-tracker .progress {
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.quest-tracker .progress span {
+  display: block;
+  height: 100%;
+  background: #ffd34a;
+  transition: width 0.3s;
+}
+
+.gold {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #ffe2a8;
+}
+
+.gold .coin {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2b0, #f2c14e 45%, #b8861e);
+  box-shadow: 0 0 8px rgba(255, 200, 80, 0.6);
+}
+
+.gold.bump {
+  animation: bump 0.35s ease-out;
+}
+
+@keyframes bump {
+  40% {
+    transform: scale(1.15);
+  }
+}
+
+.compass {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: min(460px, 50vw);
+  height: 30px;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 207, 138, 0.45);
+  background: linear-gradient(90deg, transparent, rgba(20, 14, 28, 0.55) 20%, rgba(20, 14, 28, 0.55) 80%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+}
+
+.compass .mark {
+  position: absolute;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  opacity: 0.75;
+}
+
+.compass .mark.cardinal {
+  font-size: 16px;
+  font-weight: 700;
+  opacity: 1;
+  color: #ffcf8a;
+}
+
+.compass .quest-marker {
+  top: 82%;
+  font-size: 13px;
+  opacity: 1;
+  color: #ffd34a;
+}
+
+.compass::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 2px;
+  height: 3px;
+  background: #ffcf8a;
+}
+
+/* While the boss bar shows, the compass steps aside. */
+#hud:has(.boss-bar:not([hidden])) .compass {
+  display: none;
+}
+
+.minimap {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  transition: width 0.2s, height 0.2s;
+}
+
+.minimap.large {
+  width: min(420px, 60vh);
+  height: min(420px, 60vh);
+}
+
+.minimap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.quest-log {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(520px, 90vw);
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 18px 22px;
+  transform: translate(-50%, -50%);
+}
+
+.quest-log[hidden] {
+  display: none;
+}
+
+.quest-log h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  color: #ffcf8a;
+}
+
+.quest-log h2 span {
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.quest-log h3 {
+  margin: 14px 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.quest-log .entry {
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.quest-log .name {
+  font-weight: 600;
+}
+
+.quest-log .detail {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+.dialogue {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  width: min(640px, 90vw);
+  padding: 16px 22px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.dialogue[hidden] {
+  display: none;
+}
+
+.dialogue .speaker {
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffcf8a;
+}
+
+.dialogue .title {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #ffd34a;
+}
+
+.dialogue .title:empty {
+  display: none;
+}
+
+.dialogue .text {
+  margin: 10px 0 14px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.dialogue .choices {
+  display: flex;
+  gap: 10px;
+}
+
+.dialogue button {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 207, 138, 0.5);
+  background: rgba(255, 207, 138, 0.12);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dialogue button:hover {
+  background: rgba(255, 207, 138, 0.28);
 }
 
 /* ---------- Debug panel (dev only) ---------- */

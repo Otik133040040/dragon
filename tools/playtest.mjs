@@ -60,6 +60,13 @@ const t = {
 };
 
 try {
+  // Start every scenario without a save from an earlier run (reloads inside a scenario keep it).
+  await page.evaluateOnNewDocument(() => {
+    if (!sessionStorage.getItem('dr.playtest')) {
+      localStorage.clear();
+      sessionStorage.setItem('dr.playtest', '1');
+    }
+  });
   await page.goto(URL, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__dr !== undefined, { timeout: 30000 });
   await t.sleep(1500);

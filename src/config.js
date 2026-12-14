@@ -26,6 +26,34 @@ export const LOCATIONS = {
   castle: { x: 180, z: -230, radius: 45 },
 };
 
+/** NPCs (Phase 4): five villagers around the well and the bridge guard. facing: yaw (0 = north). */
+export const NPCS = {
+  talkDistance: 3,
+  people: {
+    maren: { name: 'Tetua Maren', x: 6, z: 142, facing: 2.4 },
+    sari: { name: 'Bu Sari', x: -14, z: 158, facing: -2.2 },
+    bram: { name: 'Pak Bram', x: 15, z: 160, facing: 2.3 },
+    lina: { name: 'Lina', x: -11, z: 133, facing: -0.8 },
+    doran: { name: 'Kapten Doran', x: 13, z: 132, facing: 0.8 },
+    tomas: { name: 'Tomas', x: 105, z: 60, facing: -2.6 }, // bridge guard, south end of the bridge
+  },
+};
+
+/** Quest targets and gold rewards (Phase 4). Quest texts live in quests.js. */
+export const QUEST_BALANCE = {
+  mushrooms: { target: 5, reward: 30 },
+  trolls: { target: 3, reward: 60 },
+  letter: { target: 1, reward: 20 },
+  dungeon: { target: 1, reward: 40 },
+  boss: { target: 1, reward: 200 },
+};
+
+/** HUD (Phase 4) */
+export const HUD = {
+  compassFov: 160, // degrees shown across the compass strip
+  minimap: { range: 90, rangeLarge: 420, refreshRate: 10, enemyRange: 70 },
+};
+
 /** Hero (PRD 8.1) */
 export const HERO = {
   height: 1.8,
@@ -110,6 +138,12 @@ export const SAVE = {
   key: 'dragonRealm.save',
   version: 1,
   autosaveInterval: 30, // seconds
+};
+
+/** Player settings stored in the save (menus to change them come in Phase 6). */
+export const SETTINGS = {
+  mouseSensitivity: 1, // multiplier on CAMERA.mouseSensitivity
+  volume: 0.8,
 };
 
 /** Camera (PRD 8.6) */

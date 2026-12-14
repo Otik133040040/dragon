@@ -52,7 +52,10 @@ if (import.meta.env.DEV) {
     import('./ui/screens.js'),
     import('./systems/combat.js'),
     import('./entities/bossAttacks.js'),
-  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks]) => {
+    import('./systems/quests.js'),
+    import('./entities/npc.js'),
+    import('./core/save.js'),
+  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks, quests, npc, save]) => {
     window.__dr = {
       THREE,
       scene,
@@ -81,6 +84,9 @@ if (import.meta.env.DEV) {
       respawn: screensModule.respawn,
       combat,
       bossAttacks,
+      quests,
+      npcs: npc.getNpcs(),
+      save,
       groundHeight: colliders.groundHeight,
       blocksPoint: colliders.blocksPoint,
     };
