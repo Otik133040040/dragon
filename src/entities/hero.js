@@ -49,6 +49,38 @@ export function placeAtSpawn() {
   hero.group.rotation.y = 0;
 }
 
+/** Seats the hero on the dragon: position and orientation come from the saddle. */
+export function setMounted(mounted) {
+  hero.mounted = mounted;
+  const { legs, arms } = hero.parts;
+  if (mounted) {
+    hero.group.rotation.order = 'YXZ';
+    legs[0].rotation.set(1.25, 0, -0.45);
+    legs[1].rotation.set(1.25, 0, 0.45);
+    arms[0].rotation.set(-0.5, 0, 0);
+    arms[1].rotation.set(-0.5, 0, 0);
+  } else {
+    hero.group.rotation.set(0, hero.facing, 0);
+    for (const leg of legs) leg.rotation.set(0, 0, 0);
+  }
+}
+
+export function followSaddle(position, quaternion) {
+  hero.position.copy(position);
+  hero.group.quaternion.copy(quaternion);
+}
+
+/** Places the hero on the ground at (x, z), facing `facing`. */
+export function placeAt(x, z, facing) {
+  hero.position.set(x, 0, z);
+  colliders.resolve(hero.position, RADIUS, colliders.groundHeight(x, z));
+  hero.position.y = colliders.groundHeight(hero.position.x, hero.position.z);
+  hero.velocityY = 0;
+  hero.onGround = true;
+  hero.facing = facing;
+  hero.group.rotation.set(0, facing, 0);
+}
+
 export function spendStamina(amount) {
   if (hero.stamina < amount) return false;
   hero.stamina -= amount;

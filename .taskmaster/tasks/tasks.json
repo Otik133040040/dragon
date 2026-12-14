@@ -276,7 +276,7 @@
         "id": "3",
         "title": "Phase 2 — Dragon",
         "description": "A red dragon that can be ridden, summoned, flown, and breathes fire.",
-        "status": "pending",
+        "status": "done",
         "priority": "high",
         "dependencies": [
           "2"
@@ -288,79 +288,86 @@
             "id": 1,
             "title": "Dragon model and wings",
             "description": "dragon.js: red dragon from primitives with flapping wings.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "Built from curved geometry, not boxes (PRD section 1.1): body and neck from TubeGeometry/LatheGeometry, head, legs, and wings as curved membranes. Procedural flapping, faster when climbing.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:37:23.917Z"
           },
           {
             "id": 2,
             "title": "Segmented tail",
             "description": "A tail of at least 10 segments that trails the movement with a delay.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "3.1"
             ],
             "details": "Follow-the-leader or spring chain; each segment tapers toward the tip. Must look fluid when turning.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:37:23.949Z"
           },
           {
             "id": 3,
             "title": "Mounting and dismounting",
             "description": "'Press F' hint, mount/dismount, and landing rules.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "3.1"
             ],
             "details": "Mount distance < 5 units. State PLAYING ↔ RIDING. Cannot land over water (check the lake/river LOCATIONS); show a message.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:37:23.976Z"
           },
           {
             "id": 4,
             "title": "Flight controls",
             "description": "Flight movement per the control table, with height limits.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "3.3"
             ],
             "details": "Speed 15–40 (W/S), Space climbs, Shift descends, mouse steers. Clamp to getHeight + margin and at most 150 above the ground. World bounds ±400.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:37:23.994Z"
           },
           {
             "id": 5,
             "title": "Summon the dragon (R)",
             "description": "The dragon flies to the player and lands within about 3 s.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "3.4"
             ],
             "details": "10 s cooldown, not available inside the dungeon or castle. The dragon lands on the nearest dry ground.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:37:24.014Z"
           },
           {
             "id": 6,
             "title": "Dragon camera",
             "description": "Camera follows behind the dragon with a 0.5 s transition.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "3.3"
             ],
             "details": "Smooth (eased) transition between the hero camera and the dragon camera on mount and dismount. Still never clips through terrain.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:37:24.041Z"
           },
           {
             "id": 7,
             "title": "Fire breath and training dummy",
             "description": "particles.js: glowing fire; the fire area calls combat.applyDamage().",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "3.4"
             ],
             "details": "15-unit cone in front of the dragon, 30 damage/second. Limit the particle count (pool). Does not hurt NPCs. A training dummy with HP near the village for testing.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:37:24.062Z"
           }
         ],
-        "updatedAt": "2026-12-14T07:30:00.000Z"
+        "updatedAt": "2026-12-14T08:37:24.062Z"
       },
       {
         "id": "4",
@@ -844,9 +851,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-14T08:29:46.378Z",
+      "lastModified": "2026-12-14T08:37:24.063Z",
       "taskCount": 9,
-      "completedCount": 2,
+      "completedCount": 3,
       "tags": [
         "master"
       ]

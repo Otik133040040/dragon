@@ -1,8 +1,11 @@
 // Full-screen overlays. Phase 0: click to play and pause.
 // Main menu, game over and victory screens are added in later phases.
 
-import { STATES, getState, setState, onStateChange, hasPlayerControl } from '../core/state.js';
+import { STATES, getState, setState, onStateChange, onEnter, hasPlayerControl } from '../core/state.js';
 import * as input from '../core/input.js';
+
+// The state to return to after a pause (on foot or riding the dragon).
+let resumeState = STATES.PLAYING;
 
 const root = document.getElementById('screens');
 
@@ -26,12 +29,15 @@ export function init() {
 
   // Losing pointer lock (Esc) while playing pauses the game.
   // DIALOG frees the cursor on purpose, so it is not paused.
+  onEnter(STATES.PAUSED, (previous) => {
+    resumeState = previous === STATES.RIDING ? STATES.RIDING : STATES.PLAYING;
+  });
+
   document.addEventListener('pointerlockchange', () => {
     if (input.isPointerLocked()) {
       const state = getState();
-      if (state === STATES.CLICK_TO_PLAY || state === STATES.PAUSED) {
-        setState(STATES.PLAYING);
-      }
+      if (state === STATES.CLICK_TO_PLAY) setState(STATES.PLAYING);
+      else if (state === STATES.PAUSED) setState(resumeState);
     } else if (hasPlayerControl()) {
       setState(STATES.PAUSED);
     }

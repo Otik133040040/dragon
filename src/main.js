@@ -40,7 +40,11 @@ window.addEventListener('resize', () => {
 
 // Dev-only handle for poking at the game from the browser console.
 if (import.meta.env.DEV) {
-  Promise.all([import('./core/events.js'), import('./world/colliders.js')]).then(([events, colliders]) => {
+  Promise.all([
+    import('./core/events.js'),
+    import('./world/colliders.js'),
+    import('./entities/dummy.js'),
+  ]).then(([events, colliders, dummyModule]) => {
     window.__dr = {
       THREE,
       scene,
@@ -60,6 +64,7 @@ if (import.meta.env.DEV) {
       },
       cameraRig,
       camera: cameraRig.camera,
+      dummy: dummyModule.dummy,
       groundHeight: colliders.groundHeight,
       blocksPoint: colliders.blocksPoint,
     };
