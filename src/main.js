@@ -44,7 +44,15 @@ if (import.meta.env.DEV) {
     import('./core/events.js'),
     import('./world/colliders.js'),
     import('./entities/dummy.js'),
-  ]).then(([events, colliders, dummyModule]) => {
+    import('./entities/enemy.js'),
+    import('./entities/boss.js'),
+    import('./systems/gold.js'),
+    import('./entities/loot.js'),
+    import('./world/castle.js'),
+    import('./ui/screens.js'),
+    import('./systems/combat.js'),
+    import('./entities/bossAttacks.js'),
+  ]).then(([events, colliders, dummyModule, enemyModule, bossModule, gold, loot, castle, screensModule, combat, bossAttacks]) => {
     window.__dr = {
       THREE,
       scene,
@@ -65,6 +73,14 @@ if (import.meta.env.DEV) {
       cameraRig,
       camera: cameraRig.camera,
       dummy: dummyModule.dummy,
+      enemies: enemyModule.getEnemies(),
+      boss: bossModule.boss,
+      gold,
+      coins: loot.getCoins(),
+      castle,
+      respawn: screensModule.respawn,
+      combat,
+      bossAttacks,
       groundHeight: colliders.groundHeight,
       blocksPoint: colliders.blocksPoint,
     };

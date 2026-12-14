@@ -22,6 +22,7 @@ export const LOCATIONS = {
   mushroomForest: { x: -230, z: 180, radius: 45 },
   trollForest: { x: 220, z: 120, radius: 60 },
   dungeonDoor: { x: -230, z: -180, radius: 6 },
+  skeletonYard: { x: -225, z: -152 }, // skeletons gather in front of the dungeon door
   castle: { x: 180, z: -230, radius: 45 },
 };
 
@@ -37,9 +38,11 @@ export const HERO = {
   runStaminaCost: 15, // per second
   jumpSpeed: 6,
   gravity: 20,
-  roll: { staminaCost: 25, invulnerableTime: 0.4 },
-  sword: { damage: 20, cooldown: 0.6 },
-  block: { damageReduction: 0.7, staminaPerHit: 10 },
+  roll: { staminaCost: 25, invulnerableTime: 0.4, duration: 0.5, speed: 11 },
+  sword: { damage: 20, cooldown: 0.6, range: 2.6, arc: 120, swingTime: 0.35, hitTime: 0.15 },
+  block: { damageReduction: 0.7, staminaPerHit: 10, speedMultiplier: 0.5 },
+  deathDelay: 1.5, // seconds of the fall animation before the game over screen
+  respawnInvulnerable: 2,
 };
 
 /** Dragon (PRD 8.2) */
@@ -56,9 +59,26 @@ export const DRAGON = {
 
 /** Enemies (PRD 8.3) */
 export const ENEMIES = {
-  troll: { hp: 120, damage: 25, speed: 3, aggroRange: 20, gold: 15, respawnTime: 60 },
-  skeleton: { hp: 40, damage: 10, speed: 6, aggroRange: 25, gold: 5, respawnTime: 45 },
+  troll: {
+    hp: 120, damage: 25, speed: 3, aggroRange: 20, gold: 15, respawnTime: 60,
+    count: 4, zone: 'trollForest', zoneRadius: 38,
+    radius: 0.9, height: 3, attackRange: 2.8, attackWindup: 0.6, attackCooldown: 1.8,
+  },
+  skeleton: {
+    hp: 40, damage: 10, speed: 6, aggroRange: 25, gold: 5, respawnTime: 45,
+    count: 5, zone: 'skeletonYard', zoneRadius: 20,
+    radius: 0.45, height: 1.9, attackRange: 1.9, attackWindup: 0.4, attackCooldown: 1.2,
+  },
   leashRange: 40, // enemies return home when the player is farther than this
+  wanderRadius: 8,
+  deathTime: 2, // seconds the body stays before disappearing
+};
+
+/** Gold coins dropped by enemies */
+export const LOOT = {
+  pickupRadius: 1.6,
+  magnetRadius: 5,
+  magnetSpeed: 12,
 };
 
 /** Boss Varkhul (PRD 8.4) */
@@ -71,6 +91,14 @@ export const BOSS = {
     boulderThrow: { radius: 3, damage: 20 },
   },
   phase2: { hpRatio: 0.5, speedMultiplier: 1.3, telegraphTime: 0.6, boulders: 3 },
+  moveSpeed: 3.2,
+  radius: 1.6,
+  height: 4.6,
+  attackCooldown: 1.4, // pause after each attack
+  meleeRange: 5, // closer than this: slam or sweep; farther: boulders
+  boulderSpread: 4, // phase 2 extra boulders land this far from the player
+  gateCloseDepth: 6, // the gate closes once the player is this far inside
+  victoryDelay: 2.5,
 };
 
 /** Death and saving (PRD 8.5) */

@@ -158,6 +158,113 @@ body {
   }
 }
 
+/* ---------- HUD ---------- */
+
+#hud.hidden .vitals,
+#hud.hidden .boss-bar {
+  display: none;
+}
+
+.vitals {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 260px;
+}
+
+.bar {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(20, 14, 28, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.bar .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  transition: width 0.15s;
+}
+
+.bar.hp {
+  height: 18px;
+  border-radius: 9px;
+}
+
+.bar.hp .fill {
+  background: linear-gradient(#e8574a, #a82c27);
+}
+
+.bar.hp.low .fill {
+  animation: pulse 0.8s ease-in-out infinite;
+}
+
+.bar.stamina .fill {
+  background: linear-gradient(#f2d16b, #c99a2e);
+}
+
+.bar .label {
+  position: absolute;
+  inset: 0;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.boss-bar {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  width: min(560px, 70vw);
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.boss-bar[hidden] {
+  display: none;
+}
+
+.boss-bar .name {
+  margin-bottom: 6px;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  color: #ffcf8a;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.boss-bar .bar {
+  height: 16px;
+}
+
+.boss-bar .fill {
+  background: linear-gradient(#c9463a, #7a1d1a);
+}
+
+.boss-bar.enraged .fill {
+  background: linear-gradient(#ff7a3a, #b0261a);
+}
+
+.hurt-vignette {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(200, 20, 20, 0.55));
+}
+
+.screen.game-over h1 {
+  color: #ff8a7a;
+}
+
+.screen.victory h1 {
+  color: #ffe08a;
+}
+
 /* ---------- Debug panel (dev only) ---------- */
 
 #debug {

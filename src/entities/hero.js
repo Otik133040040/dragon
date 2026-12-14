@@ -1,5 +1,5 @@
 // Hero: third-person movement, jumping, stamina and the walk animation.
-// Combat (sword, block, roll) is added in Phase 3.
+// Sword, block and roll live in heroCombat.js.
 
 import * as THREE from 'three';
 import { HERO, WORLD, LOCATIONS } from '../config.js';
@@ -27,7 +27,10 @@ export const hero = {
   running: false,
   walkPhase: 0,
   mounted: false,
-  speedMultiplier: 1, // lowered while blocking (Phase 3)
+  speedMultiplier: 1, // lowered while blocking
+  inputDir: new THREE.Vector3(), // last movement direction from the keys (world space)
+  rollTime: 0, // > 0 while rolling
+  rollDir: new THREE.Vector3(),
 };
 
 const move = new THREE.Vector3();
@@ -97,7 +100,7 @@ export function update(dt, { controls, cameraYaw }) {
 
   // ---------- Input → desired direction (relative to the camera) ----------
   move.set(0, 0, 0);
-  if (controls) {
+  if (controls && hero.alive !== false) {
     const forward = (input.isDown('KeyW') ? 1 : 0) - (input.isDown('KeyS') ? 1 : 0);
     const strafe = (input.isDown('KeyD') ? 1 : 0) - (input.isDown('KeyA') ? 1 : 0);
     const sin = Math.sin(cameraYaw);
@@ -106,10 +109,13 @@ export function update(dt, { controls, cameraYaw }) {
     move.z = -cos * forward - sin * strafe;
     if (move.lengthSq() > 0) move.normalize();
   }
+  hero.inputDir.copy(move);
+  const rolling = hero.rollTime > 0;
+  if (rolling) move.copy(hero.rollDir);
   hero.moving = move.lengthSq() > 0;
 
   // ---------- Stamina and speed ----------
-  hero.running = hero.moving && controls && input.isDown('ShiftLeft') && hero.stamina > 0 && hero.speedMultiplier >= 1;
+  hero.running = !rolling && hero.moving && controls && input.isDown('ShiftLeft') && hero.stamina > 0 && hero.speedMultiplier >= 1;
   if (hero.running) {
     hero.stamina = Math.max(0, hero.stamina - HERO.runStaminaCost * dt);
     hero.staminaIdle = 0;
@@ -119,14 +125,14 @@ export function update(dt, { controls, cameraYaw }) {
       hero.stamina = Math.min(HERO.maxStamina, hero.stamina + HERO.staminaRegen * dt);
     }
   }
-  const speed = (hero.running ? HERO.runSpeed : HERO.walkSpeed) * hero.speedMultiplier;
+  const speed = rolling ? HERO.roll.speed : (hero.running ? HERO.runSpeed : HERO.walkSpeed) * hero.speedMultiplier;
 
   // ---------- Horizontal movement (deep water blocks, axis by axis) ----------
   if (hero.moving) {
     const step = speed * dt;
     tryMove(move.x * step, 0);
     tryMove(0, move.z * step);
-    hero.facing = dampAngle(hero.facing, yawFromDirection(move.x, move.z), 12, dt);
+    if (!rolling && !hero.parts.lockFacing) hero.facing = dampAngle(hero.facing, yawFromDirection(move.x, move.z), 12, dt);
   }
   const bound = WORLD.bound - 2;
   hero.position.x = THREE.MathUtils.clamp(hero.position.x, -bound, bound);
@@ -135,7 +141,7 @@ export function update(dt, { controls, cameraYaw }) {
 
   // ---------- Vertical: gravity, jump, ground snap ----------
   const ground = colliders.groundHeight(hero.position.x, hero.position.z);
-  if (controls && hero.onGround && input.wasPressed('Space')) {
+  if (controls && hero.alive !== false && !rolling && hero.onGround && input.wasPressed('Space')) {
     hero.velocityY = HERO.jumpSpeed;
     hero.onGround = false;
   }
@@ -171,7 +177,9 @@ function animate(dt, speed) {
   const airborne = !hero.onGround;
   legs[0].rotation.x = damp(legs[0].rotation.x, airborne ? -0.5 : swing, 14, dt);
   legs[1].rotation.x = damp(legs[1].rotation.x, airborne ? 0.3 : -swing, 14, dt);
-  arms[0].rotation.x = damp(arms[0].rotation.x, airborne ? -0.6 : -swing * 0.8, 14, dt);
+  if (!hero.parts.leftArmBusy) {
+    arms[0].rotation.x = damp(arms[0].rotation.x, airborne ? -0.6 : -swing * 0.8, 14, dt);
+  }
   if (!hero.parts.rightArmBusy) {
     arms[1].rotation.x = damp(arms[1].rotation.x, airborne ? -0.6 : swing * 0.8, 14, dt);
   }

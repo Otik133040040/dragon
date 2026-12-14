@@ -373,7 +373,7 @@
         "id": "4",
         "title": "Phase 3 — Combat and boss",
         "description": "Hero combat system, trolls and skeletons, the boss Varkhul in the castle, and the game over and victory screens.",
-        "status": "pending",
+        "status": "done",
         "priority": "high",
         "dependencies": [
           "3"
@@ -385,91 +385,99 @@
             "id": 1,
             "title": "combat.js",
             "description": "applyDamage, hitboxes, temporary invulnerability and events.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [],
             "details": "applyDamage(target, amount, source) accounts for blocking and i-frames. Simple sphere/cone hitboxes. Emits enemyKilled, goldChanged, playerDied.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:49:06.351Z"
           },
           {
             "id": 2,
             "title": "Hero attacks",
             "description": "Sword, block and roll with stamina.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "4.1"
             ],
             "details": "Sword 20 damage, 0.6 s cooldown, procedural swing animation. Block with right click (-70% from the front, 10 stamina per blocked hit). Roll with Q (25 stamina, 0.4 s invulnerability). Stamina regenerates 20/s after 1 s.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:49:06.369Z"
           },
           {
             "id": 3,
             "title": "Basic HUD",
             "description": "hud.js: health and stamina bars at the bottom left.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "4.2"
             ],
             "details": "HTML/CSS over the canvas, updated only when values change.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:49:06.389Z"
           },
           {
             "id": 4,
             "title": "Trolls and skeletons",
             "description": "enemy.js: chase-and-attack AI with health bars above their heads.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "4.1"
             ],
             "details": "Numbers from config (HP, damage, speed, aggro, leash 40). Spawn in the troll forest and around the dungeon door. Clearly different primitive models (big slow troll, thin fast skeleton).",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:49:06.402Z"
           },
           {
             "id": 5,
             "title": "Loot and respawn",
             "description": "Enemies drop gold on death and respawn.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "4.4"
             ],
             "details": "Gold is picked up automatically when near and emits goldChanged. Trolls respawn after 60 s, skeletons after 45 s, in their zone.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:49:06.422Z"
           },
           {
             "id": 6,
             "title": "Dragon fire hurts enemies",
             "description": "Connect the fire breath to real enemies.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "4.4"
             ],
             "details": "The Phase 2 fire area uses combat.applyDamage on trolls/skeletons. The training dummy may stay.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:49:06.447Z"
           },
           {
             "id": 7,
             "title": "Boss Varkhul",
             "description": "boss.js: castle arena, 3 telegraphed attacks, and phase 2.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "4.1",
               "4.2"
             ],
             "details": "Varkhul is a knight made of angular, irregular stone chunks with a large axe (PRD section 1.1). The gate closes when the player enters the arena. 600 HP with a large health bar at the top of the screen. Ground Slam (r6, 30), Axe Sweep (120° cone, range 5, 25), Boulder Throw (r3, 20). 1 s red marker; phase 2 (HP < 50%): +30% speed, 0.6 s marker, 3 boulders. Emits enemyKilled { type: 'boss' }.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:49:06.468Z"
           },
           {
             "id": 8,
             "title": "Game over, respawn and victory",
             "description": "screens.js: GAME_OVER and VICTORY screens.",
-            "status": "pending",
+            "status": "done",
             "dependencies": [
               "4.7"
             ],
             "details": "Death → GAME_OVER with a respawn button: back at the village well, full HP, -10% gold, boss reset and gate reopened. Boss defeated → VICTORY.",
-            "parentId": "undefined"
+            "parentId": "undefined",
+            "updatedAt": "2026-12-14T08:49:06.486Z"
           }
         ],
-        "updatedAt": "2026-12-14T07:30:00.000Z"
+        "updatedAt": "2026-12-14T08:49:06.486Z"
       },
       {
         "id": "5",
@@ -851,9 +859,9 @@
     ],
     "metadata": {
       "version": "1.0.0",
-      "lastModified": "2026-12-14T08:37:24.063Z",
+      "lastModified": "2026-12-14T08:49:06.487Z",
       "taskCount": 9,
-      "completedCount": 3,
+      "completedCount": 4,
       "tags": [
         "master"
       ]

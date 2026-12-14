@@ -9,6 +9,7 @@ export const EVENTS = Object.freeze({
   NPC_TALKED: 'npcTalked', // { npcId }
   GOLD_CHANGED: 'goldChanged', // { amount, total }
   PLAYER_DIED: 'playerDied', // {}
+  PLAYER_RESPAWNED: 'playerRespawned', // {} — the respawn button was pressed
   QUEST_COMPLETED: 'questCompleted', // { questId }
 });
 

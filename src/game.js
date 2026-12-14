@@ -3,14 +3,21 @@
 // main.js owns the renderer and the loop.
 
 import * as THREE from 'three';
-import { CAMERA, DRAGON } from './config.js';
+import { CAMERA, DRAGON, HERO, BOSS } from './config.js';
 import { STATES, getState, setState, hasPlayerControl } from './core/state.js';
 import * as input from './core/input.js';
+import * as events from './core/events.js';
 import * as cameraRig from './core/camera.js';
 import * as heroModule from './entities/hero.js';
 import * as dragonModule from './entities/dragon.js';
+import * as heroCombat from './entities/heroCombat.js';
 import * as dummyModule from './entities/dummy.js';
+import * as enemyModule from './entities/enemy.js';
+import * as bossModule from './entities/boss.js';
+import * as loot from './entities/loot.js';
 import * as particles from './systems/particles.js';
+import { applyDeathPenalty } from './systems/gold.js';
+import * as hud from './ui/hud.js';
 import { updateWorld } from './world/world.js';
 import { isInsideCastle } from './world/castle.js';
 import * as prompt from './ui/prompt.js';
@@ -22,12 +29,33 @@ const heroTarget = new THREE.Vector3();
 const saddlePosition = new THREE.Vector3();
 const saddleQuaternion = new THREE.Quaternion();
 let elapsed = 0;
+let gameOverTimer = -1; // counts down from the hero's death to the game over screen
+let victoryTimer = -1;
 
 export function init(scene) {
   heroModule.init(scene);
+  heroCombat.init();
   dragonModule.init(scene);
   dummyModule.init(scene);
+  loot.init(scene);
+  enemyModule.init(scene);
+  bossModule.init(scene);
   particles.init(scene);
+
+  events.on(events.EVENTS.PLAYER_DIED, () => {
+    gameOverTimer = HERO.deathDelay;
+  });
+  events.on(events.EVENTS.PLAYER_RESPAWNED, respawn);
+  events.on(events.EVENTS.ENEMY_KILLED, ({ type }) => {
+    if (type === 'boss') victoryTimer = BOSS.victoryDelay;
+  });
+}
+
+function respawn() {
+  heroCombat.respawn();
+  cameraRig.setYaw(0);
+  const lost = applyDeathPenalty();
+  if (lost > 0) notify(`Kamu kehilangan ${lost} gold`, { type: 'warning', duration: 3 });
 }
 
 export function getHero() {
@@ -45,8 +73,11 @@ export function update(dt) {
   const onFoot = state === STATES.PLAYING;
   const riding = state === STATES.RIDING;
 
-  heroModule.update(dt, { controls: onFoot, cameraYaw: cameraRig.getYaw() });
-  if (onFoot) handleDragonInteraction();
+  const controls = onFoot && hero.alive;
+  heroCombat.update(dt, { controls, cameraYaw: cameraRig.getYaw() });
+  heroModule.update(dt, { controls, cameraYaw: cameraRig.getYaw() });
+  heroCombat.animate(dt);
+  if (controls) handleDragonInteraction();
 
   const event = dragonModule.update(dt, { controls: riding && dragon.mode === 'flying' });
   if (riding) {
@@ -59,12 +90,27 @@ export function update(dt) {
   }
 
   dummyModule.update(dt);
+  enemyModule.update(dt, hero);
+  bossModule.update(dt, hero);
+  loot.update(dt, hero.position, onFoot && hero.alive);
   particles.update(dt);
+  updateTimers(dt);
   updateWorld(dt, elapsed, {
     heroPosition: hero.position,
     focus: riding ? dragon.position : hero.position,
     canInteract: onFoot,
   });
+}
+
+function updateTimers(dt) {
+  if (gameOverTimer >= 0) {
+    gameOverTimer -= dt;
+    if (gameOverTimer < 0) setState(STATES.GAME_OVER);
+  }
+  if (victoryTimer >= 0 && hero.alive) {
+    victoryTimer -= dt;
+    if (victoryTimer < 0) setState(STATES.VICTORY);
+  }
 }
 
 function handleDragonInteraction() {
@@ -114,4 +160,10 @@ export function updateView(dt) {
     cameraRig.update(dt, { target: heroTarget, distance: CAMERA.distance, useMouse: hasPlayerControl() });
   }
   prompt.flush();
+  const state = getState();
+  hud.update({
+    hero,
+    boss: bossModule.boss,
+    visible: state !== STATES.CLICK_TO_PLAY && state !== STATES.GAME_OVER && state !== STATES.VICTORY,
+  });
 }
